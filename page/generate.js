@@ -876,6 +876,8 @@ function render() {
   const canB = canBackup();
   $('bFig').classList.toggle('on', canB);
   $('backupKits').disabled = $('backupProject').disabled = busy || !canB;
+  for (const [id, label] of [['backupKits', 'Back up the kits'], ['backupProject', 'Back up the project']])
+    if (!$(id).classList.contains('reading')) $(id).querySelector('span').textContent = label;
   $('bCancel').hidden = !abort;
   const bc = JOB.b || bNote || (unit ? BACKUP_NOTE[wording(unit)] : ['Back up', away]);
   caption('bCap', bc[0], bc[1], bc === bNote);

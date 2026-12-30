@@ -323,6 +323,7 @@ async function update() {
   await until(() => downloads.length === 2 && !w.eval('busy') || shown(d, 'bErr'), 30000);
   const file = downloads[1] ? await bytesOf(downloads[1].blob) : new Uint8Array();
   step('project backup: M-VAVE\'s .fm1, byte for byte', same(file, w.FM1Web.projectFile(prj)) && /TEST SONG .*\.fm1$/.test(downloads[1].name), downloads[1] && downloads[1].name);
+  step('both backup buttons read as they did before, not still READING', text(d, 'backupKits').startsWith('Back up the kits') && text(d, 'backupProject').startsWith('Back up the project'), text(d, 'backupKits') + ' / ' + text(d, 'backupProject'));
   go(d, 'install');
   fake.dev.color = 3;
   step('over another build, no color is picked, and the page says an update keeps the last one', picked(d) === -1 && /An update keeps the color/.test(text(d, 'iSetNote')), text(d, 'iSetNote'));
