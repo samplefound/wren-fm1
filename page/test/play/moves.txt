@@ -1,0 +1,142 @@
+== Connect an OP-1 Field
+rows start
+key1 w1 hold
+== Connect a computer
+rows start
+key1 w1 hold
+== Connect an iPad
+rows start
+key1 w1 hold
+== Play a chord
+played start
+key1 w1 hold
+key2 w2 hold
+key3 w3 hold
+key4 w4 hold
+== Move to another row
+played4 start
+key1 w1 hold
+key5 w5 hold
+key9 w9 hold
+key13 w13 hold
+== Suspend a chord
+played13 start
+key1 w1 hold
+sus1 b1 press
+sus2 b1 press
+sus3 b1 press
+sus4 b1 press
+key1 b1 press
+== Color a chord
+played start
+key1 w1 hold
+color1 b2 press
+color2 b2 press
+color3 b2 press
+color4 b2 press
+key1 b2 press
+== Flip a chord
+played start
+key1 w1 hold
+flip1 b3 press
+flip2 b3 press
+flip3 b3 press
+flip4 b3 press
+key1 b3 press
+== Change its voicing
+played start
+key1 w1 hold
+voice1 b5 press
+voice2 b5 press
+voice1 b4 press
+voice4 b4 press
+== Change it by knob
+played start
+key1 w1 hold
+voice1 select turn
+voice4 select left
+== Deal new chords
+played start
+played home press
+row1 k1 turn
+row2 k2 turn
+row3 k3 turn
+row4 k4 turn
+== Set the key
+dealt start
+dealt home press
+key-up presets turn
+== Set the scale
+keyed start
+keyed home press
+scale-up algorithm turn
+== Move an octave
+scaled start
+scaled home press
+oct-up octp press
+oct-down octm press
+== Choose the kind of chords
+scaled start
+chord edit press
+chord-genre k1 turn
+chord-size k2 left
+chord-dev k3 turn
+chord-bass k4 left
+== Loosen the chords up
+chord-set start
+feel fx press
+feel-hum k1 turn
+feel-strum k2 turn
+feel-dir k3 turn
+feel-vl k4 turn
+== Turn the arp on
+feel-set start
+arp arp press
+arp-on arp press
+arp-key w1 hold
+== Shape the arp
+arp-key start
+arp-pattern k1 turn
+arp-rate k2 turn
+arp-octaves k3 turn
+arp-gate k4 turn
+== Set the tempo
+arp-shaped start
+arp-tempo algorithm turn
+== Tap the tempo
+arp-timed start
+arp-tap seq tap
+== Keep the arp going
+arp-tapped start
+hold-on b11 press
+hold-key w1 press
+hold-off b11 press
+== Turn the arp off
+arp-tapped start
+arp-off arp press
+== Record on a computer or iPad
+arp-stopped start
+unplayed home press
+take1 w1 hold
+take2 w2 hold
+take3 w3 hold
+take4 w4 hold
+== Record on an OP-1 Field
+arp-stopped start
+unplayed home press
+take1 w1 hold
+take2 w2 hold
+take3 w3 hold
+take4 w4 hold
+== Play the take without Wren
+taken start
+over1 w9 hold
+== Record the arp in an app
+over-done start
+arp-stopped arp press
+arp-on-again arp press
+arp-tapped w1 hold
+arp-off arp press
+== Save
+arp-stopped start
+saved save press

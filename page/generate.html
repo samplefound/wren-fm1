@@ -1,0 +1,727 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only WITH GPL-3.0-linking-exception
+     Wren x FM-1's install page: what Wren is, backing up an FM-1, installing Wren on it, playing it, and the way
+     back to stock V15. The source keeps the file names of Frank x FM-1's page, which it began as. The install, the
+     backups and the way back all run on M-VAVE's own code from sdk/, inlined unchanged and checked against
+     sdk/manifest.json by page/build.py, which also embeds the firmware the laptop builds (page/firmware.py), the
+     fonts, the pictures and a build stamp into build/page/Wren × FM-1.html. The look is samplefound.com's since
+     2026-12-28: page/site.css is the site's three schemes and top bar, and page/skin.css puts them on this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ecede9">
+<title>Wren &#xD7; FM-1</title>
+<style>
+  /* Oswald with DIN Condensed's vertical metrics, so it sits in every box the way DIN does: size-adjust
+     brings its capitals (0.81 em) to DIN's (0.712 em), and the overrides give it DIN's ascent (0.71 em) and
+     descent (0.29 em). Chrome scales the overrides by size-adjust too, so each is DIN's value over 0.879. */
+  @font-face{font-family:"Oswald FM";font-style:normal;font-weight:500;font-display:swap;src:url(/*@font oswald-latin.woff2*/) format("woff2");
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+    size-adjust:87.9%;ascent-override:80.8%;descent-override:33%;line-gap-override:0%}
+  @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url(/*@font ibm-plex-mono-400-latin.woff2*/) format("woff2");
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+  @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url(/*@font ibm-plex-mono-500-latin.woff2*/) format("woff2");
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+  @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:700;font-display:swap;src:url(/*@font ibm-plex-mono-700-latin.woff2*/) format("woff2");
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:#ecede9}
+  p{margin:0}
+  .pg{
+    --display:"Oswald FM","Arial Narrow",sans-serif;--dw:500;--hs:1;--wy:1.6px;
+    
+    
+    background:var(--paper);color:var(--ink);font:400 13px/1.45 var(--sans);
+    font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
+    padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);
+  }
+  .pg a{color:inherit}
+
+  /* the grid every full-width row sits on: six step cells and the Sample Found cell */
+  .g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) 52px}
+  .lbl{font:500 10.5px/1.2 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+  .lbl b{font-weight:500;color:var(--ink)}
+  .sq{display:inline-block;width:8px;height:8px;flex:none}
+  .sq.g{background:var(--green)}.sq.a{background:var(--acc)}.sq.r{background:var(--red)}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* the top bar: the app, how to connect, the FM-1 as the page sees it, Connect FM-1, Sample Found; then the
+     steps, a hatched cell where Frank's page had three more tabs, Next and the count of steps ticked */
+  .top{grid-template-rows:minmax(52px,auto) 44px;border-bottom:1px solid var(--line)}
+  .top>.st,.top>.note,.top>.act,.top>.sf,.top .step,.top>.stub{display:flex;align-items:center;gap:12px;padding:0 18px;border-right:1px solid var(--line);white-space:nowrap;min-width:0;overflow:hidden}
+  .top>.st,.top>.note,.top>.act,.top>.sf{border-bottom:1px solid var(--line)}
+  .top>.st{grid-column:5;gap:10px;padding:0 10px;justify-content:center;color:var(--ink-3)}
+  /* The FM-1 and a laptop in place of words, next to Connect FM-1. Not connected: gray, the plug out, the
+     screen dark. Connected: ink, the plug in, the screen lit with the lanes Frank's page drew there, kept
+     as they were. The states the mockups didn't draw are Claude's, open to review: connecting runs the cable
+     in the app's color with the plug still out; couldn't connect and unplugged put a red cross in the gap;
+     update mode leaves the screen dark, as M-VAVE's updater keeps it; other firmware lights the screen
+     without the lanes. */
+  .st .link{display:block;flex:0 1 196px;width:100%;max-width:196px;height:auto;overflow:visible}
+  .st .ln{stroke-linejoin:round;stroke-linecap:round}
+  .st .plug{fill:currentColor}
+  .st .on,.st .lanes,.st .bad{display:none}
+  .st.on{color:var(--ink)}
+  .st.on .on,.st.on .lanes{display:inline}.st.on .off{display:none}
+  .st.on .scr{fill:var(--p-bg);stroke:var(--ink)}
+  .st.on .lanes{stroke:var(--p-ink)}
+  .st.on.dark .scr{fill:none}
+  .st.on.dark .lanes,.st.on.alien .lanes{display:none}
+  .st.busy{color:var(--ink-2)}
+  .st.busy .cab{stroke:var(--acc);stroke-dasharray:3 3;animation:bkrun .6s linear infinite}
+  .st.bad .bad{display:inline;stroke:var(--red);stroke-width:1.5}
+  /* How to connect, in four numbered pictures, like a flat-pack manual: plug the FM-1 in, switch it on, press
+     Connect FM-1, allow MIDI when Chrome asks. The sentence stays for screen readers. */
+  .top>.note{grid-column:3/5;white-space:normal;padding:7px 18px;color:var(--ink-2);font-size:12px;line-height:1.35}
+  .top>.note.how{padding:4px 14px;justify-content:center}
+  .how .howto{display:block;width:100%;max-width:424px;height:auto;overflow:visible;color:var(--ink)}
+  .note:not(.how) .howto{display:none}
+  .how .n{font:600 9.5px var(--mono);fill:var(--ink-3);stroke:none}
+  .how .sep{stroke:var(--hair)}
+  .how .solid{fill:currentColor}
+  .how .paper{stroke:var(--paper)}
+  .how .cur{fill:var(--paper);stroke:currentColor}
+  .how .arr{stroke:var(--ink-3)}
+  .how .lit{fill:var(--p-bg)}.how .lane{stroke:var(--p-ink)}
+  /* Once an FM-1 is connected the cell is hatched, a drafting mark for a cell left empty on purpose: each step
+     says what the FM-1 runs. Words come back for an error, and for firmware this page can't install over. */
+  .top>.note.hatch{background:repeating-linear-gradient(-45deg,var(--line) 0 1px,transparent 1px 7px)}
+  .top>.note.words{justify-content:flex-start;gap:10px}
+  .note #noteSq{display:none}
+  .note.words.bad #noteSq{display:inline-block;align-self:flex-start;margin-top:4px}
+  .top>.act{grid-column:6;padding:0;align-items:stretch}
+  .top .steps{display:contents}
+  .top>.stub{grid-column:7;border-right:0;padding:0;justify-content:center}
+  /* The rail's cells after the two tabs, empty on purpose, so hatched as an empty cell is */
+  .top>.rest{grid-column:3/6;grid-row:2;border-right:1px solid var(--line);background:repeating-linear-gradient(-45deg,var(--line) 0 1px,transparent 1px 7px)}
+  .stub .cnt{font:500 11px var(--mono);letter-spacing:.04em;color:var(--ink-3)}
+  .top>.sf{grid-column:7;border-right:0;padding:0;justify-content:center;color:var(--ink)}
+  :where(button.step,button.back){all:unset;box-sizing:border-box;cursor:pointer}
+  .step{font:500 11px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2);text-decoration:none;cursor:pointer}
+  .step b{font-weight:500;color:var(--ink-3);margin-right:-4px}
+  .step span{overflow:hidden;text-overflow:ellipsis}
+  .step[aria-current]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--acc)}
+  .step[aria-current] b{color:var(--acc)}
+  .step .sq{margin-left:auto}
+  .step:focus-visible,.cta .back:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+
+  .btn2{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:0 18px;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+  .btn2.ink{background:var(--ink);color:#fff}
+  .btn2:focus-visible{outline:2px solid var(--acc);outline-offset:-4px}
+  .btn2:disabled{cursor:default}
+  .btn2.ink:disabled{background:var(--line)}
+  /* Next sits in the rail under Connect FM-1, unlit until the step's tick is checked, then in the app's color.
+     White on Wren's blue is 8.4:1. A step with no next step hatches the cell, as an empty cell is. */
+  .btn2.acc{background:var(--acc);color:#fff}
+  .btn2.acc:focus-visible{outline-color:#fff}
+  .top>.nx{grid-column:6;grid-row:2;display:flex;align-items:stretch;border-right:1px solid var(--line);min-width:0;white-space:nowrap;overflow:hidden}
+  .top>.nx .btn2{color:var(--ink-2)}
+  .top>.nx .btn2:hover{color:var(--ink)}
+  .top>.nx .btn2.acc{color:#fff}
+  .top>.nx.none{background:repeating-linear-gradient(-45deg,var(--line) 0 1px,transparent 1px 7px)}
+  .top>.nx.none .btn2{display:none}
+  /* Connected: Connect FM-1 turns the CRT's green and says Connected; a press connects again */
+  .btn2.crt{background:var(--p-bg);color:var(--p-ink);text-shadow:var(--p-glow);box-shadow:inset 0 0 22px rgba(0,0,0,.55)}
+  .btn2.crt>span{display:none}
+  /* A browser that can't install, a phone above all: the how-to, the status picture and Connect FM-1 give
+     way to the page's own words, and Next and the steps stay, since the page reads fine anywhere */
+  .top>.cant{display:none}
+  .top.nomidi>.note,.top.nomidi>.st,.top.nomidi>.act{display:none}
+  .top.nomidi>.cant{display:flex;flex-direction:column;justify-content:center;gap:4px;grid-column:3/7;grid-row:1;padding:8px 18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
+  .cant b{font:500 10.5px/1.2 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink)}
+  .cant span{font-size:12px;line-height:1.35;color:var(--ink-2)}
+
+  /* the foot of every step: The way back, which reads as the current step while it's open */
+  .cta{display:grid;align-items:stretch;border-bottom:1px solid var(--line);min-height:64px}
+  .cta .back{grid-column:1/3;display:flex;align-items:center;gap:12px;padding:0 24px;border-right:1px solid var(--line);font:500 11px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2);text-decoration:none;cursor:pointer}
+  .cta .back b{font-weight:500;color:var(--ink-3)}
+  .cta .back:hover{color:var(--ink)}
+  .cta .back[aria-current]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--acc)}
+  .cta .back[aria-current] b{color:var(--acc)}
+
+  .hx{font:var(--dw) calc(56px*var(--hs))/.82 var(--display);margin:12px 0 0;padding-top:6px;text-transform:uppercase}
+  .hx:focus{outline:none}
+  .pg .lede{margin-top:12px;max-width:640px;font-size:14px;color:var(--ink-2)}
+
+  /* buttons */
+  .btns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .btn{all:unset;box-sizing:border-box;display:inline-grid;grid-template-columns:auto 64px;height:64px;background:var(--ink);color:#fff;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+  .btn span{display:flex;align-items:center;gap:14px;padding:0 22px 0 26px}
+  .btn i{font-style:normal;display:grid;place-items:center;border-left:1px solid #3a3b38;font-size:14px}
+  .btn.sm{height:44px;grid-template-columns:auto 44px}
+  .btn.sm span{padding:0 16px 0 18px}
+  .btn.solo{grid-template-columns:auto}
+  .btn.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .btn.line i{border-left-color:var(--ink)}
+  .btn:disabled{background:var(--line);color:#fff;cursor:not-allowed;box-shadow:none}
+  .btn:disabled i{border-left-color:#a3a49d}
+  .btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+  /* a check, as a square */
+  .agree{display:flex;align-items:center;gap:10px;font-size:13.5px;cursor:pointer}
+  .agree input{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:0;border:1px solid var(--ink);display:grid;place-items:center;flex:none;background:var(--paper);cursor:pointer}
+  .agree input:checked{background:var(--ink)}
+  .agree input:checked::after{content:"";width:8px;height:4px;border:solid #fff;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+  .agree input:disabled{border-color:var(--line);cursor:not-allowed}
+  .agree input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  /* the step's tick, at the foot of its notes, in the notes' face, its box on their + and - column */
+  .agree.tick{justify-content:space-between;padding:19px 24px;font:500 10.5px/1.2 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink)}
+
+  /* A button's name in running text: no box, bold, in ink. */
+  .ui{font:700 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:var(--ink)}
+  code,.code{font:400 11.5px var(--mono);overflow-wrap:anywhere}
+  .kvl{display:grid;grid-template-columns:96px minmax(0,1fr);margin:0 24px 14px;border-top:1px solid var(--hair)}
+  .kvl dt,.kvl dd{margin:0;padding:9px 0;border-bottom:1px solid var(--hair);min-width:0}
+  .kvl dt{padding-top:11px}
+  .kvl dd{font-size:13.5px}
+  .kvl dd.code{font-size:12.5px}
+  .okline{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:baseline}
+  .okline .sq{background:var(--line)}
+  .okline .sq.g{background:var(--green)}.okline .sq.r{background:var(--red)}
+
+  /* lists as hairline rows */
+  .rows{list-style:none;margin:8px 0 0;padding:0;max-width:680px}
+  .rows li{position:relative;padding:8px 0 8px 18px;border-bottom:1px solid var(--hair);color:var(--ink-2)}
+  .rows li::before{content:"";position:absolute;left:0;top:14px;width:6px;height:6px;border:1px solid var(--ink-3)}
+  .rows li:last-child{border-bottom:0}
+
+  /* the question before a write: the question alone, then Yes and Cancel */
+  .confirm{border:1px solid var(--ink);box-shadow:inset 0 3px 0 var(--acc);max-width:720px}
+  .confirm h3{font:var(--dw) calc(30px*var(--hs))/.9 var(--display);margin:0;padding:18px 18px 0;text-transform:uppercase}
+  .confirm p{padding:10px 18px 0;color:var(--ink-2);font-size:13.5px}
+  .confirm .btns{margin:18px 0 0;gap:0;border-top:1px solid var(--ink)}
+  .confirm .btns .btn{box-shadow:none}
+  .confirm .btns .btn.line{border-left:1px solid var(--ink)}
+
+  /* what a job ended on: what happened and what to do next, under the picture */
+  .err,.good{margin-top:14px;max-width:720px;padding:12px 14px;font-size:13px;color:var(--ink-2);border:1px solid var(--red)}
+  .good{border-color:var(--green)}
+  .err b,.good b{font:500 10.5px/1.5 var(--mono);letter-spacing:.07em;text-transform:uppercase;margin-right:6px}
+  .err b{color:var(--red)}.good b{color:var(--ink)}
+  .err small{display:block;margin-top:6px;font:400 11px var(--mono);color:var(--ink-3);overflow-wrap:anywhere}
+
+  /* footer: the version and the credit, and the legal text rolled up behind one heading */
+  .foot{border-top:1px solid var(--line)}
+  .foot>div{padding:14px 18px 28px;min-width:0}
+  .foot .ver{grid-column:1/3;border-right:1px solid var(--line);font:500 10.5px/1.6 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+  .foot .ver .sig{text-transform:none;letter-spacing:.02em;color:var(--ink)}
+  .foot .ver .art{margin-top:4px;text-transform:none;letter-spacing:.02em}
+  .foot .cred{grid-column:3/8;display:grid;gap:8px;font-size:12px;color:var(--ink-2);padding-left:24px}
+  .foot .cred p{max-width:880px;overflow-wrap:anywhere}
+  .foot summary{font:500 10.5px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink);cursor:pointer}
+  .foot .legal>summary{justify-content:flex-start}
+  .foot .legal>summary::after{margin-left:2px}
+  .foot .legal p{margin-top:10px}
+  /* build.py's notices come in a roll-up of their own; inside this one it's opened and its heading hidden */
+  .foot .legal details>summary{display:none}
+  .foot .legal pre{white-space:pre-wrap;overflow-wrap:anywhere;font:400 11px/1.45 var(--mono);max-height:60vh;overflow:auto;margin:10px 0 0;padding:12px;border:1px solid var(--hair);color:var(--ink-2)}
+
+  /* Opener A, every step: the outlined step number over cells 1 and 2, the headline beside it, two short
+     lines under it */
+  .op-a .open{border-bottom:1px solid var(--line)}
+  .op-a .open>.num{grid-column:1/3;border-right:1px solid var(--line);display:flex;align-items:flex-end;padding:30px 24px 16px;min-height:232px}
+  .op-a .open>.num span{font:var(--dw) 236px/.71 var(--display);color:transparent;-webkit-text-stroke:1.25px var(--ink);letter-spacing:-.01em}
+  .op-a .open>.ttl{grid-column:3/8;padding:24px 24px 24px;display:flex;flex-direction:column;justify-content:flex-end;gap:18px;min-width:0;container-type:inline-size}
+  .op-a .open .hx{font-size:112px;margin:0;padding:0;line-height:.71}
+  .op-a .open .lede.what{font-size:22px;line-height:1.2;color:var(--ink);max-width:60ch;margin:0}
+  /* The way back has no step number, so its outline is the foot link's return arrow, drawn at the numerals'
+     height (.72 em, measured: 170 px at 236) on their baseline, with their 1.25 px outline; its margins give it
+     the numerals' .71 em line box, so the band stays 233 px (Claude's drawing, open to review) */
+  .op-a .open>.num svg.hook{display:block;height:.72em;width:auto;margin:-.155em 0 .145em;overflow:visible}
+  .hook path{fill:none;stroke:var(--ink);stroke-width:1.25px;vector-effect:non-scaling-stroke}
+
+  /* the notes, rolled up under the number: closed until asked for, a trailing + or -, one open at a time */
+  .roll>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;font:500 10.5px/1.2 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink)}
+  .roll>summary::-webkit-details-marker{display:none}
+  .roll>summary::after{content:"+";font:500 14px/1 var(--mono);flex:none;width:16px;text-align:center}
+  .roll[open]>summary::after{content:"-"}
+  .roll>summary:hover{color:var(--ink-2)}
+  .roll>summary:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+  .wel>*{grid-row:1;min-width:0}
+  .wel .whats{grid-column:1/3;border-right:1px solid var(--line)}
+  .whats .roll{border-bottom:1px solid var(--hair)}
+  .whats .roll>summary{padding:20px 24px}
+  .whats .rows{margin:0;padding:0 24px 14px}
+  /* Play: every move on the FM-1 as a step, rolled up beside the drawing. Open one and it plays on the
+     faceplate, drawn from M-VAVE's simulator's own frame (sdk/Simulator.js, 1000 x 624), which stays in view
+     while the list scrolls: numbered squares in the app's color, a press goes down and up once, a turn swings the
+     knob's pointer under an arc, a hold stays lit; then the FM-1's own screen shows what changed, boxed in white. */
+  .fpfig .fp{display:block;width:100%;max-width:820px;height:auto;overflow:visible}
+  .fp *{vector-effect:non-scaling-stroke}
+  .fp .body,.fp .bez{stroke:var(--ink)}
+  .fp .kb{stroke:var(--line)}
+  .fp text{fill:currentColor;stroke:none;font-family:var(--mono);font-weight:500;letter-spacing:.04em}
+  .fp .c{color:var(--line)}
+  .fp .c text{fill:var(--ink-3)}
+  .fp .c.on{color:var(--ink)}
+  .fp .c.on text{fill:var(--ink)}
+  .fp .c.open rect{fill:var(--acc);stroke:var(--acc)}
+  .fp .c.open text{fill:#fff}
+  .stepfig{position:sticky;top:16px;align-self:start}
+  /* the whole drawing fits the window, with room for its caption and the footer */
+  .stepfig.fpfig .fp{max-width:min(820px,max(380px,(100vh - 240px)*1.6))}
+  .mv{margin:0;padding:0 24px 10px;font-size:15px;line-height:1.45;color:var(--ink-2)}
+  .fp .box{stroke:#fff;stroke-width:2;fill:none}
+  .fp .box.blink{animation:fpblink .45s steps(1) 4}
+  @keyframes fpblink{50%{opacity:0}}
+  .fp .c.open circle,.fp .c.open .ptr{stroke:var(--acc)}
+  .fp .c.open circle~text{fill:var(--ink)}
+  .fp .c rect,.fp .c text{transform-box:view-box}
+  .fp .c{transform-box:fill-box;transform-origin:center}
+  .fp .c.down{transform:scale(.92)}
+  .fp .c.open .ptr{animation:fpswing 1.1s ease-in-out .15s both}
+  @keyframes fpswing{0%{transform:rotate(-50deg)}70%,100%{transform:rotate(50deg)}}     /* the way it turns, once */
+  .fp .c.open.left .ptr{animation-name:fpleft}
+  @keyframes fpleft{0%{transform:rotate(50deg)}70%,100%{transform:rotate(-50deg)}}
+  .fp .c.fxk{color:var(--acc)}
+  .fp .c.fxk rect{stroke-dasharray:4 3}
+  .fp .c text.kl{letter-spacing:0}
+  .fp .c text.kn{fill:var(--acc);font-weight:700}
+  .fp .c.open text.kn{fill:#fff}
+  #ov .gs{opacity:0}
+  #ov .gs.go,#ov .gs.done{opacity:1}
+  #ov .n{fill:var(--acc);stroke:none}
+  #ov text{fill:#fff;stroke:none;font:700 15px var(--mono)}
+  #ov text.x{fill:var(--acc)}
+  #ov .ring{fill:none;stroke:var(--acc);stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
+  #ov .gs.go .ring{opacity:1}
+  #ov .gs.hit .ring{animation:fpring .35s ease-out forwards}       /* leaves the button as it goes down, once a press */
+  #ov .gs.sent .ring{opacity:0}
+  #ov .gs.hold.go .ring,#ov .gs.hold.done .ring{animation:none;opacity:1}
+  @keyframes fpring{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.18)}}
+  #ov .arc{fill:none;stroke:var(--acc);stroke-width:2}
+  /* A move away from the FM-1: its card, over a faceplate that steps back. */
+  .fp.away>:not(#ov){opacity:.2}
+  #ov .do{visibility:hidden}
+  #ov .do.go,#ov .do.done{visibility:visible}
+  #ov .card{fill:var(--paper);stroke:var(--ink)}
+  #ov .pic path{fill:none;stroke:var(--ink)}
+  #ov .pic path.solid{fill:var(--acc);stroke:var(--acc)}
+  #ov text.say{fill:var(--ink);font:500 34px var(--mono)}
+  #ov text.big{font-size:22px}
+  .do{list-style:none;margin:0;padding:0 24px 16px;display:flex;flex-direction:column;gap:6px}
+  .do li{display:grid;grid-template-columns:20px auto minmax(0,1fr);gap:10px;align-items:center}
+  .do b{display:grid;place-items:center;width:20px;height:20px;background:var(--acc);color:#fff;font:700 10.5px/1 var(--mono)}
+  .do span{font:500 10.5px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+  .do .say{grid-column:2/4;line-height:1.35}
+  .do em i{font-style:normal;font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink-2);margin-left:4px}
+  .do em{font:700 10.5px var(--mono);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+  /* the wide cell: the step's action, with a one-line caption under it */
+  .wel .shot{grid-column:3/8;margin:0;padding:24px}
+  .shot figcaption{margin-top:10px}
+  .shot figcaption .sq{display:inline-block;margin-right:8px}
+
+  /* Back up: the FM-1 cabled to the two files it saves, each file's button level with it. Gray until an FM-1
+     that can be backed up is connected; a file being read runs its cable, and its button fills as it comes in. */
+  .bkgrid{display:grid;grid-template-columns:268px minmax(0,1fr);grid-template-rows:120px 120px;column-gap:28px;color:var(--ink-3)}
+  .bkfig.on .bkgrid{color:var(--ink)}
+  .bkpic{grid-row:1/3;display:block;overflow:visible}
+  .bkpic *{vector-effect:non-scaling-stroke}
+  .bkpic .fm1 .lanes{display:none}
+  .bkfig.on .bkpic .scr{fill:var(--p-bg)}
+  .bkfig.on .bkpic .lanes{display:inline;stroke:var(--p-ink)}
+  .bkpic .arr{stroke:var(--ink-3)}
+  .bkpic text{font:500 9px var(--mono);letter-spacing:.04em;fill:currentColor;stroke:none}
+  .bkpic .dash{stroke-dasharray:2.2 1.6}
+  .bkpic .ok{display:none;fill:var(--green);stroke:none}
+  .bkpic .saved .ok{display:inline}
+  .bkpic .br{stroke-dasharray:3 3}
+  .bkfig.rk .br.k,.bkfig.rp .br.p{stroke:var(--acc);animation:bkrun .6s linear infinite}
+  @keyframes bkrun{to{stroke-dashoffset:-6}}
+  .bkact{position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0}
+  .bkact .row{display:flex;max-width:340px}
+  .bkact .btn{flex:1;grid-template-columns:1fr 64px;min-width:0}
+  .btn.reading{background:linear-gradient(90deg,var(--acc) 0 var(--p,0%),var(--ink) var(--p,0%));cursor:default;grid-template-columns:1fr}
+  .btn.reading i{display:none}
+  .bkact .btn.x{flex:none;width:64px;grid-template-columns:1fr}
+  .bkact .btn.x span{padding:0;justify-content:center;font-size:16px}
+  .bkact .say{position:absolute;left:0;right:0;top:calc(50% + 42px);max-width:340px;display:flex;gap:8px;align-items:baseline;min-height:12px;text-transform:none;letter-spacing:.02em;color:var(--ink-2);overflow-wrap:anywhere}
+  .bkact .say b{color:var(--ink-3);font-weight:500;text-transform:uppercase;letter-spacing:.07em;white-space:nowrap}
+
+  /* Install and The way back: the firmware as a sheet with a chip on it, cabled into the FM-1; the backed-up box
+     and the step's button beside it, the question in their place once asked. The FM-1's screen is lit on other
+     firmware or stock, dark in update mode and while it writes, and shows the lanes while this page's own build
+     of Wren runs. */
+  .ingrid{display:grid;grid-template-columns:268px minmax(0,1fr);column-gap:28px;align-items:start;color:var(--ink-3)}
+  .infig.on .ingrid{color:var(--ink)}
+  .inpic{display:block;overflow:visible}
+  .inpic *{vector-effect:non-scaling-stroke}
+  .inpic .lanes{display:none}
+  .infig.lit .inpic .scr{fill:var(--p-bg)}
+  .infig.gen .inpic .lanes{display:inline;stroke:var(--p-ink)}
+  .inpic .arr{stroke:var(--ink-3)}
+  .inpic text{font:500 9px var(--mono);letter-spacing:.04em;fill:currentColor;stroke:none}
+  .inpic .br{stroke-dasharray:3 3}
+  .infig.run .inpic .br{stroke:var(--acc);animation:bkrun .6s linear infinite}
+  .inact{min-width:0;max-width:400px}
+  /* 16 px of box, 12 of gap and half the 64 px button put the button's middle level with the FM-1's, 60 px down */
+  .inact .agree{height:16px;line-height:16px;margin-bottom:12px;font-size:13px}
+  .inact .row{display:flex}
+  .inact .btn{flex:1;grid-template-columns:1fr 64px}
+
+  /* The screen's color sets, each a small FM-1 screen in its own colors (page/generate.js draws them from the
+     firmware's table), over the install they go with. */
+  .screens{border:0;margin:0 0 24px;padding:0;min-width:0}
+  .screens legend{padding:0;margin-bottom:12px;color:var(--ink)}
+  .screens .sets{display:grid;grid-template-columns:repeat(4,112px);gap:16px}
+  .screens label{display:block;position:relative;cursor:pointer}
+  .screens input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .screens svg{display:block;width:100%;height:auto;outline:1px solid var(--line)}
+  .screens .lbl{display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--ink-2)}
+  .screens .lbl i{width:8px;height:8px;border:1px solid var(--ink)}
+  .screens input:checked~svg{outline:2px solid var(--ink);outline-offset:2px}
+  .screens input:checked~.lbl{color:var(--ink)}
+  .screens input:checked~.lbl i{background:var(--ink)}
+  .screens input:focus-visible~svg{outline:2px solid var(--acc);outline-offset:2px}
+  .screens input:disabled,.screens input:disabled~*{cursor:not-allowed}
+  .screens .setnote{margin-top:12px;text-transform:none;letter-spacing:.02em;color:var(--ink-2)}
+
+  @media (max-width:1240px){
+    .top .step{padding:0 12px;letter-spacing:.05em}
+    .top .btn2{padding:0 12px;letter-spacing:.05em}
+  }
+  /* Between 901 and 1040 px the rail's cells are too narrow for a button's words and its arrow (measured on
+     Frank's page, for "Next: Your kits" and Connect FM-1): the words stay, the arrows go */
+  @media (min-width:901px) and (max-width:1040px){
+    .top .btn2>span{display:none}
+  }
+  @media (max-width:900px){
+    .g{grid-template-columns:minmax(0,1fr) 52px}
+    .g>*{grid-column:1/-1!important}
+    .top{grid-template-rows:none}
+    .top>.sf{grid-row:1;grid-column:2!important;height:52px}
+    .top>.st,.top>.act{min-height:44px;border-right:0}
+    .top>.note{border-right:0}
+    .top .steps{display:flex;grid-column:1/-1;overflow-x:auto}
+    /* a tab row wider than the screen scrolls, and fades at its right edge while there are tabs past it */
+    .steps.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
+    .top .step{flex:none;height:44px;padding:0 9px}
+    .top .step:first-child{padding-left:12px}
+    .top>.stub,.top>.rest{display:none}
+    .foot .ver{border-right:0}
+    .foot .cred{padding-left:18px}
+    .hx{font-size:calc(44px*var(--hs))}
+    /* the outline's figures rise 0.145 em above their .71 line box, 17 px at 120 px, so 32 px leaves about 15 clear of the tabs */
+    .op-a .open>.num{min-height:0;border-right:0;border-bottom:1px solid var(--line);padding:32px 18px 10px}
+    .op-a .open>.num span{font-size:120px}
+    .op-a .open .hx{font-size:64px}
+    .op-a .open .lede.what{font-size:18px}
+    .wel>*{grid-row:auto}
+    .top.nomidi>.cant{grid-row:auto;padding:12px 18px;border-right:0}
+    .top>.nx{grid-row:auto;min-height:44px;border-right:0;border-bottom:1px solid var(--line)}
+    .agree.tick{padding:17px 18px}
+    .cta .back{border-right:0}
+    .wel .whats{border-right:0;border-top:1px solid var(--line)}
+    .wel .shot{padding:18px}
+    .screens .sets{grid-template-columns:repeat(2,minmax(0,112px))}
+    .whats .roll>summary{padding:18px}
+    .whats .rows{padding:0 18px 12px}
+    /* the faceplate rides at the top while the steps scroll under it */
+    .stepfig.fpfig .fp{max-width:min(100%,72vh);margin:0 auto}
+    .mv{padding:0 18px 10px}
+    .stepfig{top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--line)}
+    .do{padding:0 18px 14px}
+    .kvl{margin:0 18px 12px}
+    .bkgrid{grid-template-columns:minmax(0,1fr);grid-template-rows:none;row-gap:16px}
+    .bkpic{grid-row:auto;width:268px;height:240px}
+    .bkact .row{max-width:none}
+    .bkact .say{position:static;margin-top:10px}
+    .ingrid{grid-template-columns:minmax(0,1fr);row-gap:18px}
+    .inact{max-width:none}
+  }
+  /* a phone on its side: the drawing beside the moves, since over them it would cover them */
+  @media (min-width:560px) and (max-width:900px) and (max-height:560px){
+    #p-play .wel{grid-template-columns:minmax(0,11fr) minmax(0,9fr)}
+    #p-play .wel>.stepfig{grid-column:1!important;grid-row:1;padding:12px;border-bottom:0}
+    #p-play .wel>.whats{grid-column:2!important;grid-row:1;border-top:0;border-left:1px solid var(--line);padding-bottom:72px}
+    .stepfig.fpfig .fp{max-width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){.fp .c.open .ptr,#ov .ring,.fp .box.blink,.st.busy .cab,.bkfig .br,.infig .br{animation:none!important}}
+</style>
+<style>
+/*@style page/site.css*/
+/*@style page/skin.css*/
+</style>
+<script>try{var s=localStorage.getItem('sf-scheme');if(s&&s!='paper')document.documentElement.dataset.scheme=s}catch(e){}</script>
+</head>
+<body class="wren">
+<header class="g bar">
+  <a class="brand" href="https://samplefound.com/wren" aria-label="Wren"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" fill="#121d44"/><path transform="translate(10.4 9.6) scale(0.8)" fill-rule="evenodd" fill="#92adff" d="M3 16.5L16.84 34.34L16.54 35.17L16 37.39L15.68 39.76L0 42.5L16.36 50.27L16.7 52.42L17.65 56.53L18.86 60.34L20.33 63.84L22.05 67.03L24.02 69.92L26.25 72.5L28.73 74.78L31.47 76.74L34.47 78.41L37.72 79.77L40 80.45L40 94L40.08 94.67L40.3 95.3L40.65 95.87L41.13 96.35L41.7 96.7L42.33 96.92L43 97L43.67 96.92L44.3 96.7L44.87 96.35L45.35 95.87L45.7 95.3L45.92 94.67L46 94L46 81.67L49 82L52.77 81.88L54 81.75L54 94L54.08 94.67L54.3 95.3L54.65 95.87L55.13 96.35L55.7 96.7L56.33 96.92L57 97L57.67 96.92L58.3 96.7L58.87 96.35L59.35 95.87L59.7 95.3L59.92 94.67L60 94L60 80.84L63.04 80.04L66.12 78.94L69.02 77.59L71.75 76L74.31 74.16L76.69 72.08L78.9 69.76L80.93 67.18L82.8 64.37L84.48 61.31L86 58L86.98 55.25L88.86 49.54L90.62 43.54L92.25 37.25L93.76 30.68L95.15 23.82L97.2 11.92L97.24 10.96L97.12 10.12L96.84 9.41L96.63 9.1L96.1 8.57L95.41 8.16L85 4L83.92 3.82L83.42 3.8L82.53 3.92L81.75 4.25L81.1 4.78L80.57 5.52L80.16 6.45L80 7L78.53 14.04L77.77 17.27L76.17 23.15L74.5 28.25L73.63 30.51L72.74 32.58L71.84 34.45L70.91 36.13L69.96 37.61L68.99 38.9L68 40L67.01 40.51L66.02 40.9L65.05 41.16L64.08 41.31L63.13 41.33L62.18 41.22L61.25 41L60.33 40.65L59.41 40.18L58.51 39.59L57.62 38.88L56.73 38.04L55.86 37.08L55 36L53.68 33.94L52.31 32.06L50.87 30.35L49.37 28.82L47.81 27.45L46.18 26.27L44.5 25.25L42.76 24.41L40.95 23.74L39.08 23.24L37.15 22.92L35.16 22.78L33.11 22.8L31 23L28.98 23.54L29 23.5ZM50.06 51.37L52.3 51.34L54.53 51.47L56.75 51.75L58.96 52.18L61.16 52.77L63.35 53.51L65.53 54.4L67.69 55.45L69.85 56.65L72 58L69.72 60.23L67.45 62.06L65.19 63.49L62.94 64.53L60.7 65.17L58.47 65.41L56.25 65.25L54.04 64.69L51.84 63.74L49.65 62.39L47.47 60.64L45.31 58.49L43.15 55.94L41 53L43.28 52.36L45.55 51.88L47.81 51.55ZM28.7 35.57L29.57 34.7L30.61 34.04L31.78 33.64L33 33.5L34.22 33.64L35.39 34.04L36.43 34.7L37.3 35.57L37.96 36.61L38.36 37.78L38.5 39L38.36 40.22L37.96 41.39L37.3 42.43L36.43 43.3L35.39 43.96L34.22 44.36L33 44.5L31.78 44.36L30.61 43.96L29.57 43.3L28.7 42.43L28.04 41.39L27.64 40.22L27.5 39L27.64 37.78L28.04 36.61Z"/></svg><span class="name">Wren</span><span class="tag">Finds a voice for every chord.</span></a>
+  <span class="hz"></span>
+  <a class="nav" href="https://samplefound.com/wren#fm-1" target="_blank" rel="noopener">Wren's page <i>&#8599;&#xFE0E;</i></a>
+  <div class="scheme"><span class="lbl">Scheme</span><div class="set" role="group" aria-label="Color scheme"><button type="button" data-s="paper" aria-pressed="true" title="Paper" aria-label="Paper"><svg viewBox="0 0 24 22" aria-hidden="true"><rect x=".5" y=".5" width="23" height="17" fill="#ecede9" stroke="#33302a"/><path d="M4 5h10M4 9h7" stroke="#33302a" stroke-width="2"/><rect x="16" y="10" width="4" height="4" fill="#ff87b9"/><path d="M8 21h8" stroke="currentColor"/></svg></button><button type="button" data-s="neon" aria-pressed="false" title="Neon" aria-label="Neon"><svg viewBox="0 0 24 22" aria-hidden="true"><rect x=".5" y=".5" width="23" height="17" fill="#0a0814" stroke="#f4f2ff"/><path d="M4 5h10M4 9h7" stroke="#f4f2ff" stroke-width="2"/><rect x="16" y="10" width="4" height="4" fill="#ff6963"/><path d="M8 21h8" stroke="currentColor"/></svg></button><button type="button" data-s="phos" aria-pressed="false" title="Phos" aria-label="Phos"><svg viewBox="0 0 24 22" aria-hidden="true"><rect x=".5" y=".5" width="23" height="17" fill="#020a07" stroke="#9cffd0"/><path d="M4 5h10M4 9h7" stroke="#9cffd0" stroke-width="2"/><rect x="16" y="10" width="4" height="4" fill="#f7c35a"/><path d="M8 21h8" stroke="currentColor"/></svg></button></div></div>
+  <a class="home" href="https://samplefound.com/" aria-label="Sample Found, home"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" fill="#33302a"/><path transform="translate(12 12) scale(0.76)" fill-rule="evenodd" fill="#ecede9" d="M32.2 22.7L31.7 22.8L31.1 23L30.5 23.5L30.1 23.9L29.8 24.4L29.7 25L29.6 25.6L29.6 90.4L29.8 91.2L30.3 91.9L30.9 92.5L31.7 92.9L32.5 93L39.7 93L40.5 92.8L41 92.5L41.4 92.1L41.8 91.7L42.1 91.2L42.2 90.6L42.3 90.1L42.3 25.3L42.1 24.4L41.6 23.7L41 23.1L40.2 22.8L39.4 22.6ZM9.5 46.1L8.9 46.3L8.4 46.6L7.8 47.2L7.3 47.9L7.1 48.7L7.1 74.4L7.2 75.3L7.6 76.1L8.2 76.7L8.9 77.1L9.5 77.3L10.1 77.4L16.9 77.4L17.7 77.2L18.5 76.9L19.2 76.3L19.6 75.6L19.8 74.7L19.8 49L19.7 48.2L19.3 47.4L18.8 46.8L18 46.3L17.5 46.1L16.9 46.1L10.1 46.1ZM54.4 55.9L53.6 56.2L52.9 56.7L52.4 57.4L52.2 57.9L52.1 58.5L52.1 80.3L52.2 81.1L52.6 81.9L53.1 82.6L53.9 83L54.4 83.2L55 83.2L61.8 83.2L62.7 83.1L63.5 82.7L64.1 82.2L64.6 81.4L64.8 80.6L64.8 58.8L64.7 57.9L64.3 57.2L63.9 56.7L63.2 56.2L62.4 55.9L61.8 55.9L55 55.9ZM68.4 7L67.1 7.1L65.8 7.5L64.6 8.2L64.1 8.6L63.2 9.5L62.8 10L62.1 11.2L61.7 12.5L61.6 13.8L61.6 31.4L61.7 32.8L61.9 33.4L62.1 34L62.8 35.2L63.6 36.3L64.6 37.1L65.2 37.5L66.5 38L67.8 38.2L86.7 38.2L88 38L88.7 37.8L89.8 37.1L90.4 36.7L91.3 35.8L92.1 34.7L92.6 33.4L92.8 32.1L92.8 13.2L92.7 12.5L92.4 11.2L91.7 10L90.9 9L90.4 8.6L89.3 7.8L88 7.3L86.7 7Z"/><path transform="translate(12 12) scale(0.76)" fill-rule="evenodd" fill="#ff87b9" d="M68.4 7L67.1 7.1L65.8 7.5L64.6 8.2L64.1 8.6L63.2 9.5L62.8 10L62.1 11.2L61.7 12.5L61.6 13.8L61.6 31.4L61.7 32.8L61.9 33.4L62.1 34L62.8 35.2L63.6 36.3L64.6 37.1L65.2 37.5L66.5 38L67.8 38.2L86.7 38.2L88 38L88.7 37.8L89.8 37.1L90.4 36.7L91.3 35.8L92.1 34.7L92.6 33.4L92.8 32.1L92.8 13.2L92.7 12.5L92.4 11.2L91.7 10L90.9 9L90.4 8.6L89.3 7.8L88 7.3L86.7 7Z"/></svg></a>
+</header>
+<div class="pg">
+  <header class="g top" id="top">
+    <div class="note how" id="note"><svg class="howto" viewBox="0 0 424 40" width="424" height="40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(0 0)"><text class="n" x="2" y="10">1</text><path d="M8 20H34"/><rect x="34" y="16.5" width="11" height="7" rx="1.5"/><rect class="solid" x="45" y="18" width="4.5" height="4" rx="1"/><path class="arr" d="M52 20H59M56.5 17.5L59 20L56.5 22.5"/><rect class="solid" x="61.6" y="18" width="1.6" height="4" rx=".5"/><rect x="63" y="10" width="34" height="20" rx="3"/><circle class="solid" cx="66.06" cy="14.0" r=".9"/><circle class="solid" cx="66.06" cy="18.0" r=".9"/><circle class="solid" cx="69.46" cy="14.0" r=".9"/><circle class="solid" cx="69.46" cy="18.0" r=".9"/><circle class="solid" cx="83.4" cy="14.0" r=".9"/><circle class="solid" cx="86.8" cy="14.0" r=".9"/><circle class="solid" cx="90.2" cy="14.0" r=".9"/><circle class="solid" cx="93.6" cy="14.0" r=".9"/><rect x="64.19" y="22.0" width="31.62" height="6.0" rx="1.2"/><path d="M66.17 24.4V26.8M70.12 24.4V26.8M74.07 24.4V26.8M78.02 24.4V26.8M81.98 24.4V26.8M85.93 24.4V26.8M89.88 24.4V26.8M93.83 24.4V26.8"/><rect x="71.64" y="11.8" width="8.09" height="8.0" rx=".8"/></g><path class="sep" d="M104.0 3V37"/><g transform="translate(108 0)"><text class="n" x="2" y="10">2</text><path d="M19.2 15.2A7 7 0 1 0 28.8 15.2"/><path d="M24 11.5V19.5"/><path class="arr" d="M37 20H45M42.5 17.5L45 20L42.5 22.5"/><rect x="51" y="10" width="34" height="20" rx="3"/><circle class="solid" cx="54.06" cy="14.0" r=".9"/><circle class="solid" cx="54.06" cy="18.0" r=".9"/><circle class="solid" cx="57.46" cy="14.0" r=".9"/><circle class="solid" cx="57.46" cy="18.0" r=".9"/><circle class="solid" cx="71.4" cy="14.0" r=".9"/><circle class="solid" cx="74.8" cy="14.0" r=".9"/><circle class="solid" cx="78.2" cy="14.0" r=".9"/><circle class="solid" cx="81.6" cy="14.0" r=".9"/><rect x="52.19" y="22.0" width="31.62" height="6.0" rx="1.2"/><path d="M54.17 24.4V26.8M58.12 24.4V26.8M62.07 24.4V26.8M66.02 24.4V26.8M69.98 24.4V26.8M73.93 24.4V26.8M77.88 24.4V26.8M81.83 24.4V26.8"/><rect class="lit" x="59.64" y="11.8" width="8.09" height="8.0" rx=".8"/><path class="lane" d="M60.94 14.36H66.43M60.94 15.8H66.43M60.94 17.24H66.43" stroke-dasharray=".9 1.1"/></g><path class="sep" d="M212.0 3V37"/><g transform="translate(216 0)"><text class="n" x="2" y="10">3</text><rect class="solid" x="22" y="11" width="50" height="16"/><path class="paper" d="M60 11V27M63 19H69M66.5 16.5L69 19L66.5 21.5"/><path d="M28 19H52" class="paper" stroke-dasharray="1.6 1.4"/><path class="cur" d="M52 22L52 33L54.8 30.4L56.8 34.6L58.6 33.8L56.6 29.6L60.4 29.6Z"/><path class="arr" d="M47 25L44.5 27M49 29.5L47 32.5"/></g><path class="sep" d="M320.0 3V37"/><g transform="translate(324 0)"><text class="n" x="2" y="10">4</text><rect x="18" y="5" width="64" height="30" rx="2"/><path d="M23 11.5H62M23 16H50"/><rect x="36" y="23.5" width="18" height="6.5" rx="1"/><rect class="solid" x="57" y="23.5" width="20" height="6.5" rx="1"/><path class="cur" d="M70 27L70 38L72.8 35.4L74.8 39.6L76.6 38.8L74.6 34.6L78.4 34.6Z"/></g></g></svg><span class="sq r" id="noteSq" aria-hidden="true"></span><span class="vh" id="devNote">Plug the FM-1 in by USB, switch it on, press Connect FM-1, and allow MIDI if Chrome asks.</span></div>
+    <div class="st" id="st" role="status" aria-live="polite"><svg class="link" viewBox="0 0 196 36" width="196" height="36" aria-hidden="true"><g class="ln" fill="none" stroke="currentColor" stroke-width="1"><rect x="1.5" y="1.5" width="57" height="33" rx="5"/><circle cx="5.72" cy="6.68" r="1.6"/><circle cx="5.72" cy="12.52" r="1.6"/><circle cx="11.99" cy="6.68" r="1.6"/><circle cx="11.99" cy="12.52" r="1.6"/><rect x="4.92" y="16.35" width="8.55" height="2.2" rx="1.1"/><circle cx="33.59" cy="6.48" r="1.6"/><circle cx="40.09" cy="6.48" r="1.6"/><circle cx="46.64" cy="6.48" r="1.6"/><circle cx="53.09" cy="6.48" r="1.6"/><rect x="31.71" y="10.9" width="23.65" height="7.26" rx="1"/><path d="M31.71 14.53H55.36"/><rect x="3.5" y="20.8" width="53.01" height="11.38" rx="2"/><path d="M5.16 27.06V30.81M8.47 27.06V30.81M11.78 27.06V30.81M15.1 27.06V30.81M18.41 27.06V30.81M21.72 27.06V30.81M25.04 27.06V30.81M28.35 27.06V30.81M31.66 27.06V30.81M34.97 27.06V30.81M38.29 27.06V30.81M41.6 27.06V30.81M44.91 27.06V30.81M48.23 27.06V30.81M51.54 27.06V30.81M54.85 27.06V30.81M6.81 22.39V25.35M10.13 22.39V25.35M13.44 22.39V25.35M20.07 22.39V25.35M23.38 22.39V25.35M30.0 22.39V25.35M33.32 22.39V25.35M36.63 22.39V25.35M43.26 22.39V25.35M46.57 22.39V25.35M53.2 22.39V25.35"/><rect class="scr" x="15.98" y="3.94" width="13.57" height="13.1" rx="1.5"/><path class="lanes" d="M17.98 7.1H27.55M17.98 9.4H27.55M17.98 11.7H27.55M17.98 14H27.55" stroke-dasharray="3.9 2.4"/><rect x="148.5" y="1.5" width="41" height="5" rx="1"/><rect x="148.5" y="8.5" width="41" height="26" rx="2"/><path d="M152.5 12H185.5M152.5 15H185.5M152.5 18H185.5M152.5 21H185.5" stroke-dasharray="2.2 1.3"/><path d="M152.5 24H158.5M163.5 24H174.5M179.5 24H185.5" stroke-dasharray="2.2 1.3"/><rect x="161.5" y="26.5" width="15" height="5.5" rx="1"/><path class="on" d="M59 20H141"/><path class="off cab" d="M59 20H120"/><path class="bad" d="M135.5 16L143.5 24M143.5 16L135.5 24"/></g><rect class="on plug" x="141" y="18.25" width="7.5" height="3.5"/><rect class="off plug" x="120" y="18.25" width="7.5" height="3.5"/><path class="off" d="M127.5 19.25h3M127.5 20.75h3" stroke="currentColor" stroke-width="1"/></svg><span class="vh" id="devState">FM-1 not connected</span></div>
+    <div class="act"><button class="btn2 ink" id="connect" type="button">Connect FM-1<span aria-hidden="true">&#x2192;</span></button></div>
+    <div class="cant" id="cant" role="status"><b>This browser can't install Wren</b><span>Installing and backing up need Chrome on a Mac or PC. The steps on this page read fine anywhere.</span></div>
+    <div class="nx" id="nx"><button class="btn2" id="next" type="button">Next: Install<span aria-hidden="true">&#x2192;</span></button></div>
+    <div class="sf" aria-hidden="true"></div>
+    <nav class="steps" aria-label="Steps"><button class="step" data-go="start" type="button"><b>01</b><span>Welcome</span></button><button class="step" data-go="backup" type="button"><b>02</b><span>Back up</span></button><button class="step" data-go="install" type="button"><b>03</b><span>Install</span></button><button class="step" data-go="play" type="button"><b>04</b><span>Play</span></button></nav><div class="rest" aria-hidden="true"></div><div class="stub"><span class="cnt" id="count" title="Steps ticked">0/3</span></div>
+  </header>
+
+  <main>
+<section class="op-a" id="p-start" hidden><div class="g open"><div class="num name" aria-hidden="true"><span>Wren</span></div>
+<div class="ttl"><h1 class="hx">Finds a voice for every chord.</h1><p class="lede what">Pick a key, a scale and a genre, and Wren puts sixteen chords on the FM-1's white keys. Your synth plays them.</p></div></div><div class="g wel"><figure class="shot pair"><div class="bezel"><img src="data:image/png;base64,/*@img rows.png*/" width="240" height="240" alt="Wren&#x27;s ROWS screen: the chord just played, its notes, and sixteen chords in four rows"></div><figcaption class="lbl">ROWS · <b>Wren on the FM-1's screen</b></figcaption><dl class="facts"><div><dt>Chords</dt><dd>Sixteen at a time, four rows of four, with up to 20 takes a row</dd></div><div><dt>Versions</dt><dd>Sus, Color and Flip change the chord you're holding</dd></div><div><dt>Arp</dt><dd>25 patterns, with rate, octaves, gate and hold</dd></div><div><dt>Feel</dt><dd>Strum, Direction, Humanize and Voice-lead</dd></div><div><dt>Plays</dt><dd>Your synths, by MIDI over Bluetooth, or a computer's over USB. The FM-1 makes no sound of its own with Wren on it</dd></div><div><dt>Tested with</dt><dd>The OP-1 Field and an iPad over Bluetooth, and Logic on a Mac over USB</dd></div><div><dt>Needs</dt><dd>An M-VAVE FM-1, a USB data cable, and Chrome on a Mac or PC</dd></div></dl></figure><div class="whats"><p class="pre">Wren replaces the FM-1's firmware. This page does the install, and The way back puts M-VAVE's own firmware on again.</p><details class="roll" name="start"><summary>What goes away</summary><ul class="rows"><li>Every sound the FM-1 makes by itself, and its speaker with them</li><li>The step sequencer, the projects and the project browser</li><li>Frank, if he's on it. One FM-1 runs one of them at a time.</li></ul></details><details class="roll" name="start"><summary>What you need</summary><ul class="rows"><li>Chrome on a Mac or PC. On a Mac, not Chrome 152, which garbles messages to the FM-1. Wren has been installed from a Mac only, not yet from a PC.</li><li>An FM-1 on stock V15. From Frank or M-VAVE's Open firmware, back up, then restore V15 first (The way back), since going straight over hasn't been tried. M-VAVE's newer stock V16 hasn't been tried here: see V15 and V16 in step 3.</li><li>A USB cable that carries data</li><li>The FM-1 charged, and a few minutes to let a firmware write finish</li><li>Other apps and browser tabs that use MIDI closed, M-VAVE's own pages included</li></ul></details><label class="agree tick"><span>I've read this</span><input type="checkbox" data-done="start"></label></div></div></section>
+    <!-- 02 Back up -->
+    <section class="op-a" id="p-backup" hidden>
+      <div class="g open">
+        <div class="num" aria-hidden="true"><span>02</span></div>
+        <div class="ttl"><h1 class="hx">Back up</h1><p class="lede what">The firmware, your projects and your kits share one chip, so save what you want to keep before every change.</p></div>
+      </div>
+      <div class="g wel">
+        <figure class="shot bkfig" id="bFig">
+          <div class="bkgrid">
+            <svg class="bkpic" viewBox="0 0 268 240" width="268" height="240" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><g class="fm1" transform="translate(0.4 76.4) scale(2.4)"><rect x="1.5" y="1.5" width="57" height="33" rx="5"/><circle cx="5.72" cy="6.68" r="1.6"/><circle cx="5.72" cy="12.52" r="1.6"/><circle cx="11.99" cy="6.68" r="1.6"/><circle cx="11.99" cy="12.52" r="1.6"/><rect x="4.92" y="16.35" width="8.55" height="2.2" rx="1.1"/><circle cx="33.59" cy="6.48" r="1.6"/><circle cx="40.09" cy="6.48" r="1.6"/><circle cx="46.64" cy="6.48" r="1.6"/><circle cx="53.09" cy="6.48" r="1.6"/><rect x="31.71" y="10.9" width="23.65" height="7.26" rx="1"/><path d="M31.71 14.53H55.36"/><rect x="3.5" y="20.8" width="53.01" height="11.38" rx="2"/><path d="M5.16 27.06V30.81M8.47 27.06V30.81M11.78 27.06V30.81M15.1 27.06V30.81M18.41 27.06V30.81M21.72 27.06V30.81M25.04 27.06V30.81M28.35 27.06V30.81M31.66 27.06V30.81M34.97 27.06V30.81M38.29 27.06V30.81M41.6 27.06V30.81M44.91 27.06V30.81M48.23 27.06V30.81M51.54 27.06V30.81M54.85 27.06V30.81M6.81 22.39V25.35M10.13 22.39V25.35M13.44 22.39V25.35M20.07 22.39V25.35M23.38 22.39V25.35M30.0 22.39V25.35M33.32 22.39V25.35M36.63 22.39V25.35M43.26 22.39V25.35M46.57 22.39V25.35M53.2 22.39V25.35"/><rect class="scr" x="15.98" y="3.94" width="13.57" height="13.1" rx="1.5"/><path class="lanes" d="M17.98 7.1H27.55M17.98 9.4H27.55M17.98 11.7H27.55M17.98 14H27.55" stroke-dasharray="3.9 2.4"/></g><path d="M141 120H166"/><path d="M166 60V180"/><path class="br k" d="M166 60H194"/><path class="br p" d="M166 180H194"/><path class="arr" d="M190 56L194 60L190 64M190 176L194 180L190 184"/><g class="sheet k"><path d="M204.5 25.5H246.5L260.5 39.5V95.5H204.5Z"/><path d="M246.5 25.5V39.5H260.5"/><rect x="212.5" y="45.5" width="8" height="8" rx="1"/><rect x="223.5" y="45.5" width="8" height="8" rx="1"/><rect x="234.5" y="45.5" width="8" height="8" rx="1"/><rect x="245.5" y="45.5" width="8" height="8" rx="1"/><rect x="212.5" y="56.5" width="8" height="8" rx="1"/><rect x="223.5" y="56.5" width="8" height="8" rx="1"/><rect x="234.5" y="56.5" width="8" height="8" rx="1"/><rect x="245.5" y="56.5" width="8" height="8" rx="1"/><text x="211" y="88">.FM1S</text><rect class="ok" x="247" y="81" width="8" height="8"/></g><g class="sheet p"><path d="M204.5 145.5H246.5L260.5 159.5V215.5H204.5Z"/><path d="M246.5 145.5V159.5H260.5"/><path class="dash" d="M212 167.5H253"/><path class="dash" d="M212 174.5H253"/><path class="dash" d="M212 181.5H253"/><path class="dash" d="M212 188.5H253"/><text x="211" y="208">.FM1</text><rect class="ok" x="247" y="201" width="8" height="8"/></g></g></svg>
+            <div class="bkact">
+              <div class="row"><button class="btn" type="button" id="backupKits" disabled aria-describedby="bCap"><span>Back up the kits</span><i aria-hidden="true">&#x2192;</i></button><button class="btn line x" type="button" id="bCancel" aria-label="Cancel" hidden><span>&#xD7;</span></button></div>
+              <p class="lbl say" id="sKits"></p>
+            </div>
+            <div class="bkact">
+              <div class="row"><button class="btn" type="button" id="backupProject" disabled aria-describedby="bCap"><span>Back up the project</span><i aria-hidden="true">&#x2192;</i></button></div>
+              <p class="lbl say" id="sProj"></p>
+            </div>
+          </div>
+          <figcaption class="lbl" id="bCap"></figcaption>
+          <div class="err" id="bErr" role="alert" hidden></div>
+        </figure>
+        <div class="whats">
+          <details class="roll" name="backup">
+            <summary>On stock firmware</summary>
+            <ul class="rows">
+              <li>Stock V15 has no project library, as M-VAVE's own workbench says, so neither it nor this page can read a stock FM-1's projects or samples, and M-VAVE's Mac updater offers only firmware and preset updates. Nothing on a stock FM-1 can be saved from here, and installing Wren replaces it.</li>
+            </ul>
+          </details>
+          <details class="roll" name="backup">
+            <summary>Putting the files back</summary>
+            <ul class="rows">
+              <li>The kits file: open it in KB &#xD7; FM-1 (<span class="ui">Library</span>, then <span class="ui">Add kit files</span>) and press <span class="ui">Write</span> there. M-VAVE's own tools read only its first kit.</li>
+              <li>The project file: this page can't put it back. M-VAVE's workbench can: <span class="ui">Projects &amp; sounds</span>, then <span class="ui">Restore project file</span> and <span class="ui">Restore to workspace</span>, then SAVE on the FM-1 once it runs Frank again, since Wren's SAVE keeps only Wren's settings. This route hasn't been tried on an FM-1.</li>
+            </ul>
+          </details>
+          <details class="roll" name="backup">
+            <summary>What the files don't hold</summary>
+            <ul class="rows">
+              <li>Frank's own settings (the groove, Feel, Timing, the sound and the pans), each kit's KIT values, or Wren's own settings. Wren saves its settings where Frank saves its own, so after Wren's first SAVE a return to Frank starts from Frank's defaults; the KIT values stay. A trip to stock V15 and back can lose any of them.</li>
+              <li>On M-VAVE's Open firmware, other project slots and your own DX7 voices. Save those from M-VAVE's workbench first: <span class="ui">Projects &amp; sounds</span>, then <span class="ui">Load this slot</span> and <span class="ui">Back up current project</span> for each project, and <span class="ui">Read this group</span> and <span class="ui">Export this group as .syx</span> for each DX7 group.</li>
+            </ul>
+          </details>
+          <details class="roll" name="backup">
+            <summary>A full copy of the chip</summary>
+            <ul class="rows">
+              <li>Restoring V15 later gives you M-VAVE's firmware, but only a full copy of the chip brings back your unit's exact factory state, and anything stock V15 or V16 kept on it. Making one takes a third-party tool, <a href="https://github.com/jvitkauskas/m-flasher" target="_blank" rel="noopener noreferrer">M-Flasher</a>, which runs with administrator rights on a Mac.</li>
+            </ul>
+          </details>
+          <label class="agree tick"><span>I've backed up</span><input type="checkbox" data-done="backup"></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 Install -->
+    <section class="op-a" id="p-install" hidden>
+      <div class="g open">
+        <div class="num" aria-hidden="true"><span>03</span></div>
+        <div class="ttl"><h1 class="hx">Install</h1><p class="lede what">Connect the FM-1, tick the backup box and press Install. Nothing is written until you confirm.</p></div>
+      </div>
+      <p class="stop"><b>Before a first install.</b> Expect to lose everything a stock FM-1 keeps, its sounds and settings included, and none of it can be backed up from here. Only a full copy of the chip (step 2) keeps it. The install goes through M-VAVE's force flash, and M-VAVE warns that this can also stop the FM-1 from starting and need a recovery tool to fix. Wren hasn't been tried on the newer FM-1s, which have the M-VAVE logo on the front, or with M-VAVE's newer stock firmware, V16.</p>
+      <div class="g wel">
+        <figure class="shot infig" id="iFig">
+          <fieldset class="screens" id="iScreen">
+            <legend class="lbl">Screen color</legend>
+            <div class="sets" id="iSets"></div>
+            <div class="lbl setnote" id="iSetNote" role="status"></div>
+          </fieldset>
+          <div class="ingrid">
+            <svg class="inpic" viewBox="0 0 268 120" width="268" height="120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><g class="sheet"><path d="M.5 25.5H42.5L56.5 39.5V95.5H.5Z"/><path d="M42.5 25.5V39.5H56.5"/><rect x="17.5" y="39.5" width="21" height="21" rx="1.5"/><path d="M22 36.5V39.5M22 60.5V63.5"/><path d="M28 36.5V39.5M28 60.5V63.5"/><path d="M34 36.5V39.5M34 60.5V63.5"/><path d="M14.5 44H17.5M38.5 44H41.5"/><path d="M14.5 50H17.5M38.5 50H41.5"/><path d="M14.5 56H17.5M38.5 56H41.5"/><text x="7" y="77">Wren</text><text x="7" y="88">/*@release*/</text></g><path class="br" d="M62 60H119"/><path class="arr" d="M115 56L119 60L115 64"/><g class="fm1" transform="translate(124.4 16.8) scale(2.4)"><rect x="1.5" y="1.5" width="57" height="33" rx="5"/><circle cx="5.72" cy="6.68" r="1.6"/><circle cx="5.72" cy="12.52" r="1.6"/><circle cx="11.99" cy="6.68" r="1.6"/><circle cx="11.99" cy="12.52" r="1.6"/><rect x="4.92" y="16.35" width="8.55" height="2.2" rx="1.1"/><circle cx="33.59" cy="6.48" r="1.6"/><circle cx="40.09" cy="6.48" r="1.6"/><circle cx="46.64" cy="6.48" r="1.6"/><circle cx="53.09" cy="6.48" r="1.6"/><rect x="31.71" y="10.9" width="23.65" height="7.26" rx="1"/><path d="M31.71 14.53H55.36"/><rect x="3.5" y="20.8" width="53.01" height="11.38" rx="2"/><path d="M5.16 27.06V30.81M8.47 27.06V30.81M11.78 27.06V30.81M15.1 27.06V30.81M18.41 27.06V30.81M21.72 27.06V30.81M25.04 27.06V30.81M28.35 27.06V30.81M31.66 27.06V30.81M34.97 27.06V30.81M38.29 27.06V30.81M41.6 27.06V30.81M44.91 27.06V30.81M48.23 27.06V30.81M51.54 27.06V30.81M54.85 27.06V30.81M6.81 22.39V25.35M10.13 22.39V25.35M13.44 22.39V25.35M20.07 22.39V25.35M23.38 22.39V25.35M30.0 22.39V25.35M33.32 22.39V25.35M36.63 22.39V25.35M43.26 22.39V25.35M46.57 22.39V25.35M53.2 22.39V25.35"/><rect class="scr" x="15.98" y="3.94" width="13.57" height="13.1" rx="1.5"/><path class="lanes" d="M17.98 7.1H27.55M17.98 9.4H27.55M17.98 11.7H27.55M17.98 14H27.55" stroke-dasharray="3.9 2.4"/></g></g></svg>
+            <div class="inact">
+              <div id="iGo">
+                <label class="agree"><input type="checkbox" id="iBacked"> <span id="iBackedText">I've backed up (step 2)</span></label>
+                <div class="row"><button class="btn" type="button" id="install" disabled aria-describedby="iCap"><span>Install Wren</span><i aria-hidden="true">&#x2192;</i></button></div>
+              </div>
+              <div class="confirm" id="iConfirm" hidden></div>
+            </div>
+          </div>
+          <figcaption class="lbl" id="iCap"></figcaption>
+          <div class="err" id="iErr" role="alert" hidden></div>
+          <div class="good" id="iDone" role="status" hidden></div>
+        </figure>
+        <div class="whats">
+          <details class="roll" name="install">
+            <summary>Firmware on this page</summary>
+            <dl class="kvl" id="fwSpec">
+              <dt class="lbl">Firmware</dt><dd>Wren &#xD7; FM-1 <span id="fwRelease">/*@release*/</span></dd>
+              <dt class="lbl">Build</dt><dd class="code" id="fwBuild">checking</dd>
+              <dt class="lbl">Source</dt><dd><a href="/*@source*/" target="_blank" rel="noopener noreferrer">Source code (GPL-3.0)</a></dd>
+              <dt class="lbl">Check</dt><dd class="okline"><span class="sq" id="fwSq"></span><span id="fwState">Checking the firmware on this page...</span></dd>
+            </dl>
+          </details>
+          <details class="roll" name="install">
+            <summary>Over stock V15</summary>
+            <ul class="rows" id="overStock">
+              <li>The first install goes through M-VAVE's force flash: the page connects to it again in that mode, checks it's still a stock FM-1, then writes Wren.</li>
+              <li>What stock V15 kept on this FM-1 doesn't carry over, and Bluetooth devices need pairing again. The way back puts stock V15 and its factory voices back.</li>
+            </ul>
+          </details>
+          <details class="roll" name="install">
+            <summary>V15 and V16</summary>
+            <ul class="rows">
+              <li>M-VAVE's stock firmware has two versions in use. Wren was tried on an FM-1 that came with V15. Connect yours and this page says which it runs.</li>
+              <li>V16 came out in October 2026 and arranges the chip its own way. Installing Wren would mean going from V16 to V15 first, which hasn't been tried here, and presets, sounds or fonts can come out garbled after it.</li>
+              <li>This page can put V15 back but not V16, which comes from M-VAVE. Make a full copy of the chip first (step 2), since only that brings back everything V16 keeps. If you can't make one, staying on V16 is safer. If something does come out garbled, <a href="https://quixotic7.github.io/MvaveFM1Unbricker/#guide-settings" target="_blank" rel="noopener noreferrer">MvaveFM1Unbricker's guide</a> has fixes to try.</li>
+            </ul>
+          </details>
+          <details class="roll" name="install">
+            <summary>FM-1s with the logo on the front</summary>
+            <ul class="rows">
+              <li>Many FM-1s sold from autumn 2026 have another memory chip, and some other firmware can't save or be updated on them. <a href="https://github.com/jvitkauskas/m-flasher" target="_blank" rel="noopener noreferrer">M-Flasher</a>'s Device info shows which one yours has: 0x856014 is the earlier chip and 0xB36014 the newer.</li>
+              <li>Wren has run on one FM-1, with the earlier chip. Nothing found in this firmware's code, M-VAVE's part included, asks for one chip or the other, but it hasn't been tried on the newer one.</li>
+              <li>If yours ever stopped taking updates with Wren on it, the chip's own rescue mode would still be there. <a href="https://quixotic7.github.io/MvaveFM1Unbricker/#guide-lock" target="_blank" rel="noopener noreferrer">MvaveFM1Unbricker's guide</a> says how to reach it. It hasn't been tried with Wren, and the surest way in needs a small RP2040 board.</li>
+            </ul>
+          </details>
+          <details class="roll" name="install">
+            <summary>What an update keeps</summary>
+            <ul class="rows">
+              <li>M-VAVE's manual says a normal update keeps the projects and the sample bank, but their updater doesn't promise it, so back them up first (step 2).</li>
+            </ul>
+          </details>
+          <details class="roll" name="install">
+            <summary>If a write stops</summary>
+            <ul class="rows">
+              <li>The FM-1's screen stays dark while it's written, so a dark screen alone isn't a fault.</li>
+              <li>Keep this page open and connect again: the FM-1 waits in update mode, and Install Wren finishes the write if it was Wren's install or update that stopped. After anything else, restore V15 on <span class="ui">The way back</span> first.</li>
+              <li>If the FM-1 won't start and Chrome never sees it again, <span class="ui">The way back</span> says how to recover it.</li>
+            </ul>
+          </details>
+          <label class="agree tick"><span>Wren is installed</span><input type="checkbox" data-done="install"></label>
+        </div>
+      </div>
+    </section>
+
+<section class="op-a" id="p-play" hidden>
+      <div class="g open">
+        <div class="num" aria-hidden="true"><span>04</span></div>
+        <div class="ttl"><h1 class="hx">Play</h1><p class="lede what">Pick the way to connect that fits your synth, then go down the list. Watch a move on the drawing and try it on yours. The drawing goes from a new install straight down the list, so if you skip around, your chords and settings may differ.</p></div>
+      </div>
+      <div class="g wel">
+        <figure class="shot fpfig stepfig" id="fpFig">
+          <svg class="fp" id="fp" viewBox="0 0 1000 624" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><rect class="body" x=".5" y=".5" width="999" height="623" rx="24"/><rect class="bez" x="292.5" y="44.5" width="255" height="255" rx="5"/><image id="scr" x="300" y="52" width="240" height="240"/><g id="boxes"></g><g class="c" data-c="master"><circle cx="105" cy="100" r="24"/><path class="ptr" style="transform-origin:105px 100px" d="M105 78V90"/><text x="105" y="66" font-size="14" text-anchor="middle">MASTER</text></g><g class="c" data-c="select"><circle cx="215" cy="100" r="24"/><path class="ptr" style="transform-origin:215px 100px" d="M215 78V90"/><text x="215" y="66" font-size="14" text-anchor="middle">SELECT</text></g><g class="c" data-c="presets"><circle cx="105" cy="205" r="24"/><path class="ptr" style="transform-origin:105px 205px" d="M105 183V195"/><text x="105" y="171" font-size="14" text-anchor="middle">PRESETS</text></g><g class="c" data-c="algorithm"><circle cx="215" cy="205" r="24"/><path class="ptr" style="transform-origin:215px 205px" d="M215 183V195"/><text x="215" y="171" font-size="14" text-anchor="middle">ALGORITHM</text></g><g class="c" data-c="k1"><circle cx="610" cy="100" r="24"/><path class="ptr" style="transform-origin:610px 100px" d="M610 78V90"/><text x="610" y="66" font-size="14" text-anchor="middle">KNOB 1</text></g><g class="c" data-c="k2"><circle cx="714" cy="100" r="24"/><path class="ptr" style="transform-origin:714px 100px" d="M714 78V90"/><text x="714" y="66" font-size="14" text-anchor="middle">KNOB 2</text></g><g class="c" data-c="k3"><circle cx="818" cy="100" r="24"/><path class="ptr" style="transform-origin:818px 100px" d="M818 78V90"/><text x="818" y="66" font-size="14" text-anchor="middle">KNOB 3</text></g><g class="c" data-c="k4"><circle cx="922" cy="100" r="24"/><path class="ptr" style="transform-origin:922px 100px" d="M922 78V90"/><text x="922" y="66" font-size="14" text-anchor="middle">KNOB 4</text></g><g class="c" data-c="octm"><rect x="60.5" y="258.5" width="89" height="33" rx="6"/><text x="105" y="280" font-size="14" text-anchor="middle">OCT −</text></g><g class="c" data-c="octp"><rect x="170.5" y="258.5" width="89" height="33" rx="6"/><text x="215" y="280" font-size="14" text-anchor="middle">OCT +</text></g><g class="c" data-c="fx"><rect x="582.5" y="174.5" width="53" height="47" rx="6"/><text x="609" y="203" font-size="12" text-anchor="middle">FX</text></g><g class="c" data-c="sel"><rect x="645.5" y="174.5" width="53" height="47" rx="6"/><text x="672" y="203" font-size="12" text-anchor="middle">SEL</text></g><g class="c" data-c="env"><rect x="708.5" y="174.5" width="53" height="47" rx="6"/><text x="735" y="203" font-size="12" text-anchor="middle">ENV</text></g><g class="c" data-c="lfo"><rect x="771.5" y="174.5" width="53" height="47" rx="6"/><text x="798" y="203" font-size="12" text-anchor="middle">LFO</text></g><g class="c" data-c="edit"><rect x="834.5" y="174.5" width="53" height="47" rx="6"/><text x="861" y="203" font-size="12" text-anchor="middle">EDIT</text></g><g class="c" data-c="glo"><rect x="897.5" y="174.5" width="53" height="47" rx="6"/><text x="924" y="203" font-size="12" text-anchor="middle">GLO</text></g><g class="c" data-c="home"><rect x="582.5" y="236.5" width="53" height="47" rx="6"/><text x="609" y="265" font-size="12" text-anchor="middle">HOME</text></g><g class="c" data-c="save"><rect x="645.5" y="236.5" width="53" height="47" rx="6"/><text x="672" y="265" font-size="12" text-anchor="middle">SAVE</text></g><g class="c" data-c="arp"><rect x="708.5" y="236.5" width="53" height="47" rx="6"/><text x="735" y="265" font-size="12" text-anchor="middle">ARP</text></g><g class="c" data-c="seq"><rect x="771.5" y="236.5" width="53" height="47" rx="6"/><text x="798" y="265" font-size="12" text-anchor="middle">SEQ</text></g><g class="c" data-c="play"><rect x="834.5" y="236.5" width="53" height="47" rx="6"/><text x="861" y="265" font-size="12" text-anchor="middle">PLAY</text></g><g class="c" data-c="rec"><rect x="897.5" y="236.5" width="53" height="47" rx="6"/><text x="924" y="265" font-size="12" text-anchor="middle">REC</text></g><rect class="kb" x="36.5" y="332.5" width="927" height="255" rx="10"/><text class="rowl" x="152" y="580" font-size="11" text-anchor="middle">ROW 1</text><text class="rowl" x="384" y="580" font-size="11" text-anchor="middle">ROW 2</text><text class="rowl" x="616" y="580" font-size="11" text-anchor="middle">ROW 3</text><text class="rowl" x="848" y="580" font-size="11" text-anchor="middle">ROW 4</text><g class="c" data-c="w1"><rect x="45.0" y="455.5" width="40" height="109" rx="14"/><text x="65.0" y="540" font-size="12" text-anchor="middle" class="kl">1</text></g><g class="c" data-c="b1"><rect x="75.0" y="347.5" width="38" height="94" rx="14"/><text x="94.0" y="414" font-size="9.5" text-anchor="middle" class="kl kn">SUS</text></g><g class="c" data-c="w2"><rect x="103.0" y="455.5" width="40" height="109" rx="14"/><text x="123.0" y="540" font-size="12" text-anchor="middle" class="kl">2</text></g><g class="c" data-c="b2"><rect x="133.0" y="347.5" width="38" height="94" rx="14"/><text x="152.0" y="414" font-size="9.5" text-anchor="middle" class="kl kn">COLOR</text></g><g class="c" data-c="w3"><rect x="161.0" y="455.5" width="40" height="109" rx="14"/><text x="181.0" y="540" font-size="12" text-anchor="middle" class="kl">3</text></g><g class="c" data-c="b3"><rect x="191.0" y="347.5" width="38" height="94" rx="14"/><text x="210.0" y="414" font-size="9.5" text-anchor="middle" class="kl kn">FLIP</text></g><g class="c" data-c="w4"><rect x="219.0" y="455.5" width="40" height="109" rx="14"/><text x="239.0" y="540" font-size="12" text-anchor="middle" class="kl">4</text></g><g class="c" data-c="w5"><rect x="277.0" y="455.5" width="40" height="109" rx="14"/><text x="297.0" y="540" font-size="12" text-anchor="middle" class="kl">5</text></g><g class="c" data-c="b4"><rect x="307.0" y="347.5" width="38" height="94" rx="14"/><text x="326.0" y="414" font-size="9.5" text-anchor="middle" class="kl kn">VOICE</text><text x="326.0" y="426" font-size="9.5" text-anchor="middle" class="kl kn">−</text></g><g class="c" data-c="w6"><rect x="335.0" y="455.5" width="40" height="109" rx="14"/><text x="355.0" y="540" font-size="12" text-anchor="middle" class="kl">6</text></g><g class="c" data-c="b5"><rect x="365.0" y="347.5" width="38" height="94" rx="14"/><text x="384.0" y="414" font-size="9.5" text-anchor="middle" class="kl kn">VOICE</text><text x="384.0" y="426" font-size="9.5" text-anchor="middle" class="kl kn">+</text></g><g class="c" data-c="w7"><rect x="393.0" y="455.5" width="40" height="109" rx="14"/><text x="413.0" y="540" font-size="12" text-anchor="middle" class="kl">7</text></g><g class="c" data-c="w8"><rect x="451.0" y="455.5" width="40" height="109" rx="14"/><text x="471.0" y="540" font-size="12" text-anchor="middle" class="kl">8</text></g><g class="c" data-c="b6"><rect x="481.0" y="347.5" width="38" height="94" rx="14"/><text x="500.0" y="414" font-size="9.5" text-anchor="middle" class="kl kn">SUS</text></g><g class="c" data-c="w9"><rect x="509.0" y="455.5" width="40" height="109" rx="14"/><text x="529.0" y="540" font-size="12" text-anchor="middle" class="kl">9</text></g><g class="c" data-c="b7"><rect x="539.0" y="347.5" width="38" height="94" rx="14"/><text x="558.0" y="414" font-size="9.5" text-anchor="middle" class="kl kn">COLOR</text></g><g class="c" data-c="w10"><rect x="567.0" y="455.5" width="40" height="109" rx="14"/><text x="587.0" y="540" font-size="12" text-anchor="middle" class="kl">10</text></g><g class="c" data-c="b8"><rect x="597.0" y="347.5" width="38" height="94" rx="14"/><text x="616.0" y="414" font-size="9.5" text-anchor="middle" class="kl kn">FLIP</text></g><g class="c" data-c="w11"><rect x="625.0" y="455.5" width="40" height="109" rx="14"/><text x="645.0" y="540" font-size="12" text-anchor="middle" class="kl">11</text></g><g class="c" data-c="w12"><rect x="683.0" y="455.5" width="40" height="109" rx="14"/><text x="703.0" y="540" font-size="12" text-anchor="middle" class="kl">12</text></g><g class="c" data-c="b9"><rect x="713.0" y="347.5" width="38" height="94" rx="14"/><text x="732.0" y="414" font-size="9.5" text-anchor="middle" class="kl kn">VOICE</text><text x="732.0" y="426" font-size="9.5" text-anchor="middle" class="kl kn">−</text></g><g class="c" data-c="w13"><rect x="741.0" y="455.5" width="40" height="109" rx="14"/><text x="761.0" y="540" font-size="12" text-anchor="middle" class="kl">13</text></g><g class="c" data-c="b10"><rect x="771.0" y="347.5" width="38" height="94" rx="14"/><text x="790.0" y="414" font-size="9.5" text-anchor="middle" class="kl kn">VOICE</text><text x="790.0" y="426" font-size="9.5" text-anchor="middle" class="kl kn">+</text></g><g class="c" data-c="w14"><rect x="799.0" y="455.5" width="40" height="109" rx="14"/><text x="819.0" y="540" font-size="12" text-anchor="middle" class="kl">14</text></g><g class="c" data-c="w15"><rect x="857.0" y="455.5" width="40" height="109" rx="14"/><text x="877.0" y="540" font-size="12" text-anchor="middle" class="kl">15</text></g><g class="c" data-c="b11"><rect x="887.0" y="347.5" width="38" height="94" rx="14"/><text x="906.0" y="414" font-size="9.5" text-anchor="middle" class="kl kn">HOLD</text></g><g class="c" data-c="w16"><rect x="915.0" y="455.5" width="40" height="109" rx="14"/><text x="935.0" y="540" font-size="12" text-anchor="middle" class="kl">16</text></g></g><g id="ov"></g></svg>
+          <figcaption class="lbl" id="fpCap"></figcaption>
+        </figure>
+        <div class="whats playlist" id="moves"></div>
+      </div>
+    </section>
+    <!-- The way back -->
+    <section class="op-a" id="p-back" hidden>
+      <div class="g open">
+        <div class="num" aria-hidden="true"><span><svg class="hook" viewBox="0 0 109 100" focusable="false"><path d="M0 70L35 40V62.5H70A23.75 23.75 0 0 0 70 15H40V0H70A38.75 38.75 0 0 1 70 77.5H35V100Z"/></svg></span></div>
+        <div class="ttl"><h1 class="hx">The way back</h1><p class="lede what">Puts M-VAVE's stock firmware, V15, back on the FM-1.</p></div>
+      </div>
+      <p class="stop"><b>This erases every kit and project on the FM-1.</b> Only backup files bring them back. It uses M-VAVE's force flash too, which they warn can stop the FM-1 from starting and need a recovery tool to fix.</p>
+      <div class="g wel">
+        <figure class="shot infig" id="rFig">
+          <div class="ingrid">
+            <svg class="inpic" viewBox="0 0 268 120" width="268" height="120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><g class="sheet"><path d="M.5 25.5H42.5L56.5 39.5V95.5H.5Z"/><path d="M42.5 25.5V39.5H56.5"/><rect x="17.5" y="39.5" width="21" height="21" rx="1.5"/><path d="M22 36.5V39.5M22 60.5V63.5"/><path d="M28 36.5V39.5M28 60.5V63.5"/><path d="M34 36.5V39.5M34 60.5V63.5"/><path d="M14.5 44H17.5M38.5 44H41.5"/><path d="M14.5 50H17.5M38.5 50H41.5"/><path d="M14.5 56H17.5M38.5 56H41.5"/><text x="20" y="88">V15</text></g><path class="br" d="M62 60H119"/><path class="arr" d="M115 56L119 60L115 64"/><g class="fm1" transform="translate(124.4 16.8) scale(2.4)"><rect x="1.5" y="1.5" width="57" height="33" rx="5"/><circle cx="5.72" cy="6.68" r="1.6"/><circle cx="5.72" cy="12.52" r="1.6"/><circle cx="11.99" cy="6.68" r="1.6"/><circle cx="11.99" cy="12.52" r="1.6"/><rect x="4.92" y="16.35" width="8.55" height="2.2" rx="1.1"/><circle cx="33.59" cy="6.48" r="1.6"/><circle cx="40.09" cy="6.48" r="1.6"/><circle cx="46.64" cy="6.48" r="1.6"/><circle cx="53.09" cy="6.48" r="1.6"/><rect x="31.71" y="10.9" width="23.65" height="7.26" rx="1"/><path d="M31.71 14.53H55.36"/><rect x="3.5" y="20.8" width="53.01" height="11.38" rx="2"/><path d="M5.16 27.06V30.81M8.47 27.06V30.81M11.78 27.06V30.81M15.1 27.06V30.81M18.41 27.06V30.81M21.72 27.06V30.81M25.04 27.06V30.81M28.35 27.06V30.81M31.66 27.06V30.81M34.97 27.06V30.81M38.29 27.06V30.81M41.6 27.06V30.81M44.91 27.06V30.81M48.23 27.06V30.81M51.54 27.06V30.81M54.85 27.06V30.81M6.81 22.39V25.35M10.13 22.39V25.35M13.44 22.39V25.35M20.07 22.39V25.35M23.38 22.39V25.35M30.0 22.39V25.35M33.32 22.39V25.35M36.63 22.39V25.35M43.26 22.39V25.35M46.57 22.39V25.35M53.2 22.39V25.35"/><rect class="scr" x="15.98" y="3.94" width="13.57" height="13.1" rx="1.5"/><path class="lanes" d="M17.98 7.1H27.55M17.98 9.4H27.55M17.98 11.7H27.55M17.98 14H27.55" stroke-dasharray="3.9 2.4"/></g></g></svg>
+            <div class="inact">
+              <div id="rGo">
+                <label class="agree"><input type="checkbox" id="rBacked"> I've backed up (step 2)</label>
+                <div class="row"><button class="btn" type="button" id="restore" disabled aria-describedby="rCap"><span>Restore original V15</span><i aria-hidden="true">&#x2192;</i></button></div>
+              </div>
+              <div class="confirm" id="rConfirm" hidden></div>
+            </div>
+          </div>
+          <figcaption class="lbl" id="rCap"></figcaption>
+          <div class="err" id="rErr" role="alert" hidden></div>
+          <div class="good" id="rDone" role="status" hidden></div>
+        </figure>
+        <div class="whats">
+          <details class="roll" name="back">
+            <summary>What it erases</summary>
+            <ul class="rows">
+              <li>Restoring V15 erases every kit and project on the FM-1. V15's image is larger than Wren's or Frank's and is written from the start of the chip, over the part where Frank keeps its projects and the start of its sample bank, so no project or kit survives it.</li>
+              <li>Only files bring them back: the step 2 backups, or a library file saved from KB &#xD7; FM-1.</li>
+            </ul>
+          </details>
+          <details class="roll" name="back">
+            <summary>What it writes</summary>
+            <ul class="rows">
+              <li>M-VAVE's stock firmware V15, then its 128 factory voices into all four voice banks. On an FM-1 that already runs V15, only the voices. The FM-1 restarts on M-VAVE's V15.</li>
+              <li>It's M-VAVE's force flash, the way their own page restores V15.</li>
+            </ul>
+          </details>
+          <details class="roll" name="back">
+            <summary>Coming back to Wren</summary>
+            <ul class="rows">
+              <li>Install it again (step 3).</li>
+              <li>To go back to Frank instead, install it from Frank &#xD7; FM-1's own page, then put your kits back from the step 2 file: in KB &#xD7; FM-1, <span class="ui">Library</span>, then <span class="ui">Add kit files</span>, then <span class="ui">Write</span>.</li>
+            </ul>
+          </details>
+          <details class="roll" name="back">
+            <summary>The exact factory state</summary>
+            <ul class="rows">
+              <li>Restore the full copy of the chip you made in step 2, with the same third-party tool, M-Flasher. That restore has been tried on an FM-1 that had run Frank, and it brought the unit back exactly.</li>
+            </ul>
+          </details>
+          <details class="roll" name="back">
+            <summary>If the FM-1 won't start</summary>
+            <ul class="rows">
+              <li>Switch it off and on, then try another cable. If Chrome still never sees it, <a href="https://quixotic7.github.io/MvaveFM1Unbricker/" target="_blank" rel="noopener noreferrer">MvaveFM1Unbricker</a>, a third-party tool with an illustrated guide, can put stock V15 back. It runs from the command line with administrator rights, and the guide links the V15 file.</li>
+              <li>If your computer finds a disk called WL82 UBOOT1.00 or says a new disk can't be read, a USB cable is the only hardware the tool needs. Don't format or initialize the disk.</li>
+              <li>If nothing shows up at all, whatever the cable, the tool also needs a small RP2040 board wired to the FM-1's USB data lines. That way has brought back an FM-1 that no longer started.</li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="cta g">
+    <button class="back" data-go="back" type="button"><b aria-hidden="true">&#x21A9;&#xFE0E;</b><span>The way back</span></button>
+  </div>
+
+  <footer class="g foot">
+    <!-- VERSION, on samplefound.com's rule (its CLAUDE.md, Versioning the apps): it lives here, next to
+         the artist credit, and the minor ticks when ten or more commits that change behavior or
+         appearance have landed since the date below. Comment-only, doc-only and formatting commits
+         do not count.
+           v1.0 set 2026-12-28, Wren x FM-1's first public page, with the firmware's 1.0 (RENDER_RELEASE and
+           RENDER_BETA in app/screen.c)
+           count with: git log --oneline --since=2026-12-28 -- page/generate.html page/generate.js -->
+    <div class="ver"><p>Wren &#xD7; FM-1 v1.0</p><p class="stamp">built /*@stamp*/</p>
+      <p>Created by <a class="sig" href="https://www.instagram.com/wornpk/">Worn PK on Instagram</a></p>
+      <p class="art">Art direction by Worn PK, drawn with Claude.</p></div>
+    <div class="cred"><p><a href="https://www.instagram.com/smplfnd/">Sample Found on Instagram</a> &middot; <a href="mailto:hello@samplefound.com">hello@samplefound.com</a></p>
+      <p>Unofficial. Not affiliated with M-VAVE. All trademarks belong to their respective owners.</p>
+      <details class="roll legal">
+        <summary>Licenses and notices</summary>
+        <p>Sample Found's code on this page is GPL-3.0 with the FM1 SDK linking exception. It carries Wren &#xD7; FM-1's firmware, M-VAVE's workbench update code (GPL-3.0 with the FM1 SDK linking exception) and M-VAVE's stock V15 recovery image (Apache-2.0). Its typefaces are Oswald, IBM Plex Mono and Bricolage Grotesque (Copyright 2022 The Bricolage Grotesque Project Authors), each under the SIL Open Font License 1.1. Not affiliated with M-VAVE.</p>
+        /*@licenses*/
+      </details>
+    </div>
+  </footer>
+</div>
+<script>/*@include sdk/WebUpdate.js*/</script>
+<!-- Samples.js and I18n.js run their own page code whenever a document exists, and this page is not
+     theirs. Each runs here byte for byte inside a function whose `document` is undefined, so it stops
+     right after defining FM1Samples and FM1I18n. -->
+<script>(function (document) {
+/*@include sdk/Samples.js*/
+})();</script>
+<script>(function (document) {
+/*@include sdk/I18n.js*/
+})();</script>
+<script>/*@firmware*/</script>
+<script>const SHOTS = /*@images play*/;</script>
+<script>/*@include page/generate.js*/</script>
+<script>(function(){var h=document.documentElement,b=document.querySelectorAll('.scheme button');
+function paint(){var s=h.dataset.scheme||'paper';document.querySelector('meta[name=theme-color]').content={paper:'#ecede9',neon:'#0a0814',phos:'#020a07'}[s];b.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.s==s)});}
+b.forEach(function(x){x.onclick=function(){if(x.dataset.s=='paper')delete h.dataset.scheme;else h.dataset.scheme=x.dataset.s;try{localStorage.setItem('sf-scheme',x.dataset.s)}catch(e){}paint();dispatchEvent(new Event('schemechange'))}});paint();var was;addEventListener('beforeprint',function(){was=h.dataset.scheme;delete h.dataset.scheme});addEventListener('afterprint',function(){if(was)h.dataset.scheme=was})})()</script>
+</body>
+</html>

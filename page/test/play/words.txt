@@ -1,0 +1,335 @@
+# Play's words, read against the firmware (app/). script.js says how to change them.
+Pick the way to connect that fits your synth, then go down the list. Watch a move on the drawing and try it on yours. The drawing goes from a new install straight down the list, so if you skip around, your chords and settings may differ.
+
+== Start here
+
+Connect an OP-1 Field
+  Use Bluetooth. Over USB the Field lists the FM-1 but shows it as disconnected, and no notes arrive.
+  starts on rows: Connect · Wren makes no sound. The Field plays the chords
+  1 On the Field, open COM (op-bt): Connect · Wren makes no sound. The Field plays the chords
+  2 Pair FM1 Community B, the Bluetooth one (op-bt): Connect · Wren makes no sound. The Field plays the chords
+  3 Choose a synth (op-syn): Connect · Wren makes no sound. The Field plays the chords
+  4 HoldKEY 1 > key1: KEY 1 · The Field plays the chord [4 28 232 80, 23 110 52 22]
+
+Connect a computer
+  The FM-1 is an audio device too. If the computer's sound goes quiet, set its sound output back to your speakers. If the app can't open FM1 Community, this page may be holding it: reload the page and leave Connect FM-1 alone.
+  starts on rows: Connect · Wren makes no sound. A synth in your music app plays the chords
+  1 Connect the FM-1 to the computer by USB (usb): Connect · Wren makes no sound. A synth in your music app plays the chords
+  2 In your music app, put a synth on a track (pc-syn): Connect · Wren makes no sound. A synth in your music app plays the chords
+  3 Pick FM1 Community as its MIDI input (pc-in): Connect · Wren makes no sound. A synth in your music app plays the chords
+  4 HoldKEY 1 > key1: KEY 1 · The synth plays the chord [4 28 232 80, 23 110 52 22]
+
+Connect an iPad
+  In GarageBand the list is under Settings, Advanced, Bluetooth MIDI Devices. The iPad's own Bluetooth settings show only FM1 Community, the FM-1's audio side. Leave that one disconnected, or the iPad sends its sound there.
+  starts on rows: Connect · Wren makes no sound. A synth in your music app plays the chords
+  1 In the iPad's music app, open its Bluetooth MIDI list (pad-bt): Connect · Wren makes no sound. A synth in your music app plays the chords
+  2 Pair FM1 Community_BLE (pad-bt): Connect · Wren makes no sound. A synth in your music app plays the chords
+  3 Choose a synth in the app (pad-syn): Connect · Wren makes no sound. A synth in your music app plays the chords
+  4 HoldKEY 1 > key1: KEY 1 · The synth plays the chord [4 28 232 80, 23 110 52 22]
+
+== The white keys
+
+Play a chord
+  starts on played: ROWS · Each white key is a chord, for as long as you hold it
+  1 HoldKEY 1 > key1: KEY 1 · Am7 [4 28 232 80, 23 110 52 22]
+  2 HoldKEY 2 > key2: KEY 2 · Dm7 [4 28 232 80, 74 110 52 22]
+  3 HoldKEY 3 > key3: KEY 3 · G7 [4 28 232 80, 125 110 52 22]
+  4 HoldKEY 4 > key4: KEY 4 · Fmaj7 [4 28 232 80, 176 110 52 22]
+
+Move to another row
+  starts on played4: ROWS · Every four white keys are a row, a progression of its own
+  1 HoldKEY 1 > key1: KEY 1 · Row 1 starts here [4 28 232 80, 23 110 52 22]
+  2 HoldKEY 5 > key5: KEY 5 · Row 2 starts here [4 28 232 80, 23 129 52 22]
+  3 HoldKEY 9 > key9: KEY 9 · Row 3 starts here [4 28 232 80, 23 148 52 22]
+  4 HoldKEY 13 > key13: KEY 13 · Row 4 starts here [4 28 232 80, 23 167 52 22]
+
+== The black keys
+
+Suspend a chord
+  Either set of these black keys works.
+  starts on played13: SUS · Steps the chord you hold through its sus versions
+  1 HoldKEY 1 > key1: KEY 1 · Am7 [4 28 232 80, 23 110 52 22]
+  2 PressSUS > sus1: SUS 1 OF 4 · Asus2 [4 28 232 80]
+  3 PressSUS > sus2: SUS 2 OF 4 · Asus4 [4 28 232 80]
+  4 PressSUS > sus3: SUS 3 OF 4 · A7sus4 [4 28 232 80]
+  5 PressSUS > sus4: SUS 4 OF 4 · A9sus4 [4 28 232 80]
+  6 PressSUS back as dealt > key1: SUS · One more press goes back to the chord as dealt [4 28 232 80]
+
+Color a chord
+  Either set of these black keys works.
+  starts on played: COLOR · Adds notes to the chord you hold, or takes them away
+  1 HoldKEY 1 > key1: KEY 1 · Am7 [4 28 232 80, 23 110 52 22]
+  2 PressCOLOR > color1: COLOR 1 OF 4 · Am [4 28 232 80]
+  3 PressCOLOR > color2: COLOR 2 OF 4 · Am6 [4 28 232 80]
+  4 PressCOLOR > color3: COLOR 3 OF 4 · Amadd9 [4 28 232 80]
+  5 PressCOLOR > color4: COLOR 4 OF 4 · Am9 [4 28 232 80]
+  6 PressCOLOR back as dealt > key1: COLOR · One more press goes back to the chord as dealt [4 28 232 80]
+
+Flip a chord
+  Either set of these black keys works.
+  starts on played: FLIP · Turns a minor chord major, or a major chord minor
+  1 HoldKEY 1 > key1: KEY 1 · Am7 [4 28 232 80, 23 110 52 22]
+  2 PressFLIP > flip1: FLIP 1 OF 4 · A [4 28 232 80]
+  3 PressFLIP > flip2: FLIP 2 OF 4 · A6 [4 28 232 80]
+  4 PressFLIP > flip3: FLIP 3 OF 4 · A7 [4 28 232 80]
+  5 PressFLIP > flip4: FLIP 4 OF 4 · A9 [4 28 232 80]
+  6 PressFLIP back as dealt > key1: FLIP · One more press goes back to the chord as dealt [4 28 232 80]
+
+Change its voicing
+  Either set of these black keys works.
+  starts on played: VOICE − and + · Move the chord you hold down or up an inversion
+  1 HoldKEY 1 > key1: KEY 1 · Am7 [4 28 232 80, 23 110 52 22]
+  2 PressVOICE + > voice1: VOICE + · Up an inversion [4 68 232 21]
+  3 PressVOICE + > voice2: VOICE + · Up another [4 68 232 21]
+  4 PressVOICE − > voice1: VOICE − · Back down one [4 68 232 21]
+  5 PressVOICE − back as dealt > voice4: VOICE − · And back as dealt [4 68 232 21]
+
+Change it by knob
+  starts on played: SELECT · Voices the last key you played, held or not
+  1 HoldKEY 1 > key1: KEY 1 · Am7 [4 28 232 80, 23 110 52 22]
+  2 TurnSELECT > voice1: SELECT · Up an inversion, on any key you played last, held or not [4 68 232 21]
+  3 Turn leftSELECT back as dealt > voice4: SELECT · And back as dealt [4 68 232 21]
+
+== ROWS · HOME
+
+Deal new chords
+  Play a key after a turn to hear it. A chord you're already holding stays as it was.
+  starts on played: ROWS · Knobs 1 to 4 each deal their row another progression
+  1 PressHOME opens ROWS > played: HOME · Opens ROWS
+  2 TurnKNOB 1 > row1: ROWS · Knobs 1 to 4 each deal their row another progression [4 68 232 21, 4 110 232 22, 4 187 58 48]
+  3 TurnKNOB 2 > row2: ROWS · Knobs 1 to 4 each deal their row another progression [4 68 232 21, 4 129 232 22, 62 187 58 48]
+  4 TurnKNOB 3 > row3: ROWS · Knobs 1 to 4 each deal their row another progression [4 68 232 21, 4 148 232 22, 120 187 58 48]
+  5 TurnKNOB 4 > row4: ROWS · Knobs 1 to 4 each deal their row another progression [4 68 232 21, 4 167 232 22, 178 187 58 48]
+
+Set the key
+  Play a key after a turn to hear it. A chord you're already holding stays as it was.
+  starts on dealt: ROWS · PRESETS sets the key, on every screen
+  1 PressHOME opens ROWS > dealt: HOME · Opens ROWS
+  2 TurnPRESETS > key-up: ROWS · PRESETS sets the key, on every screen [4 2 66 22, 4 68 232 21]
+
+Set the scale
+  Play a key after a turn to hear it. A chord you're already holding stays as it was.
+  starts on keyed: ROWS · ALGORITHM sets the scale, on every screen but ARP
+  1 PressHOME opens ROWS > keyed: HOME · Opens ROWS
+  2 TurnALGORITHM > scale-up: ROWS · ALGORITHM sets the scale, on every screen but ARP [4 2 66 22, 4 68 232 21]
+
+Move an octave
+  Play a key after a press to hear it. A chord you're already holding stays as it was.
+  starts on scaled: ROWS · OCT − and OCT + move every chord, on every screen
+  1 PressHOME opens ROWS > scaled: HOME · Opens ROWS
+  2 PressOCT + > oct-up: OCT + · Moves every chord up, on every screen [4 68 232 21]
+  3 PressOCT − > oct-down: OCT − · And back down [4 68 232 21]
+
+== CHORD · EDIT
+
+Choose the kind of chords
+  Play a key after a turn to hear it. A chord you're already holding stays as it was.
+  starts on scaled: CHORD · Knobs 1 to 4: Genre, Size, Deviation and Bass
+  1 PressEDIT opens CHORD > chord: EDIT · Opens CHORD
+  2 TurnKNOB 1 > chord-genre: GENRE · Sets Size and Bass to its own, until you turn them [4 27 232 20, 4 47 232 20, 4 87 232 20]
+  3 Turn leftKNOB 2 > chord-size: SIZE · Triads, 7ths or 9ths [4 47 232 20, 62 187 58 48]
+  4 TurnKNOB 3 > chord-dev: DEVIATION · How far the chords stray from the genre [4 67 232 20, 120 187 58 48]
+  5 Turn leftKNOB 4 > chord-bass: BASS · No bass note, the root, or any note of the chord [4 87 232 20, 178 187 58 48]
+
+== FEEL · FX
+
+Loosen the chords up
+  Play a key after a turn to hear it. A chord you're already holding stays as it was. With the arp on, Strum and Humanize's delay rest.
+  starts on chord-set: FEEL · Knobs 1 to 4: Humanize, Strum, Direction and Voice-lead
+  1 PressFX opens FEEL > feel: FX · Opens FEEL
+  2 TurnKNOB 1 > feel-hum: HUMANIZE · Loosens the timing and the velocity [4 27 232 20, 4 187 58 48]
+  3 TurnKNOB 2 > feel-strum: STRUM · How long the notes take to roll out [4 47 232 20, 62 187 58 48]
+  4 TurnKNOB 3 > feel-dir: DIRECTION · The order they roll in [4 67 232 20, 120 187 58 48]
+  5 TurnKNOB 4 > feel-vl: VOICE-LEAD · Keeps each chord close to the one before it [4 87 232 20, 178 187 58 48]
+
+== ARP
+
+Turn the arp on
+  If the ARP screen is already up, one press is enough.
+  starts on feel-set: ARP · Opens its screen, then turns the arp on and off
+  1 PressARP opens ARP > arp: ARP · Opens ARP
+  2 PressARP turns it on > arp-on: ARP · Pressed again there, turns the arp on [4 27 232 20]
+  3 HoldKEY 1 > arp-key: KEY 1 · A held chord now plays one note at a time
+
+Shape the arp
+  Have the arp on and its screen up, as Turn the arp on leaves it. Hold a key while you turn, to hear it.
+  starts on arp-key: ARP · Knobs 1 to 4: Pattern, Rate, Octaves and Gate
+  1 TurnKNOB 1 > arp-pattern: PATTERN · 25 orders to play the notes in [4 47 232 20, 4 187 58 48]
+  2 TurnKNOB 2 > arp-rate: RATE · From 1/4 to 1/32T [4 67 232 20, 62 187 58 48]
+  3 TurnKNOB 3 > arp-octaves: OCTAVES · One to four [4 87 232 20, 120 187 58 48]
+  4 TurnKNOB 4 > arp-gate: GATE · How long each note lasts [4 107 232 20, 178 187 58 48]
+
+Set the tempo
+  Have the arp on and its screen up, as Turn the arp on leaves it. Hold a key while you turn, to hear it.
+  starts on arp-shaped: ARP · ALGORITHM sets the arp's tempo on this screen
+  1 TurnALGORITHM > arp-tempo: ARP · ALGORITHM sets the arp's tempo on this screen [4 127 232 20]
+
+Tap the tempo
+  Two taps or more, in time. With the arp on, hold a key to hear it.
+  starts on arp-timed: SEQ · Taps the arp's tempo, on every screen
+  1 Tap 4 timesSEQ > arp-tap: SEQ · Taps the arp's tempo, on every screen [4 127 232 20]
+
+Keep the arp going
+  Have the arp on and its screen up, as Turn the arp on leaves it.
+  starts on arp-tapped: HOLD · The last black key keeps the arp going without your hand
+  1 PressHOLD on > hold-on: HOLD · On, with the arp on [4 147 232 20]
+  2 PressKEY 1 > hold-key: KEY 1 · The arp plays on after you let go
+  3 PressHOLD off > hold-off: HOLD · Off, and the arp stops [4 147 232 20]
+
+Turn the arp off
+  Have the arp on and its screen up, as Turn the arp on leaves it. From another screen, the first press only opens this one.
+  starts on arp-tapped: ARP · With the arp on, turns it off, and a held key is a whole chord again
+  1 PressARP turns it off > arp-off: ARP · With the arp on, turns it off, and a held key is a whole chord again [4 27 232 20]
+
+Every pattern
+  Up, Down, Up Down, Down Up, Up Down Repeat, Down Up Repeat, Random
+  Thumb Up, Down, Up Down, Down Up
+  Pinky Up, Down, Up Down, Down Up
+  Skip Up, Down, Up Down, Down Up
+  Converge, Diverge, Converge Diverge, Diverge Converge
+  As Played, As Played Reverse, in the order FEEL's Direction sets
+
+== Record
+
+Record on a computer or iPad
+  Connect a computer or Connect an iPad, at the top, comes first. The moves are the same on both. Nobody has recorded Wren this way yet.
+  starts on arp-stopped: Record · With the arp off, the app records each chord's notes for as long as you hold its key
+  1 PressHOME opens ROWS > unplayed: HOME · Opens ROWS
+  2 Start recording on the synth's track in the app (pc-rec): Record · With the arp off, the app records each chord's notes for as long as you hold its key
+  3 HoldKEY 1 > take1: KEY 1 · Hold it for as long as you want the chord [4 28 232 80, 23 110 52 22]
+  4 HoldKEY 2 > take2: KEY 2 · Hold it for as long as you want the chord [4 28 232 80, 74 110 52 22]
+  5 HoldKEY 3 > take3: KEY 3 · Hold it for as long as you want the chord [4 28 232 80, 125 110 52 22]
+  6 HoldKEY 4 > take4: KEY 4 · Hold it for as long as you want the chord [4 28 232 80, 176 110 52 22]
+  7 Stop the app. The take is notes you can edit (pc-stop): Record · With the arp off, the app records each chord's notes for as long as you hold its key
+
+Record on an OP-1 Field
+  Connect an OP-1 Field, at the top, comes first. If the Field counts in, play after it. Nobody has recorded Wren this way yet.
+  starts on arp-stopped: Record · With the arp off, the Field records the synth on its tape as you play
+  1 PressHOME opens ROWS > unplayed: HOME · Opens ROWS
+  2 On the Field, press tape and go back to its start (op-tape): Record · With the arp off, the Field records the synth on its tape as you play
+  3 Pick an empty track, T1 to T4 (op-tape): Record · With the arp off, the Field records the synth on its tape as you play
+  4 Hold rec and press play (op-rec): Record · With the arp off, the Field records the synth on its tape as you play
+  5 HoldKEY 1 > take1: KEY 1 · Hold it for as long as you want the chord [4 28 232 80, 23 110 52 22]
+  6 HoldKEY 2 > take2: KEY 2 · Hold it for as long as you want the chord [4 28 232 80, 74 110 52 22]
+  7 HoldKEY 3 > take3: KEY 3 · Hold it for as long as you want the chord [4 28 232 80, 125 110 52 22]
+  8 HoldKEY 4 > take4: KEY 4 · Hold it for as long as you want the chord [4 28 232 80, 176 110 52 22]
+  9 Press stop on the Field (op-stop): Record · With the arp off, the Field records the synth on its tape as you play
+
+Play the take without Wren
+  It should work the same on a computer, an iPad and the Field. Nobody has tried it yet.
+  starts on taken: Record · With no key held and the arp off, Wren is silent. What you hear is the take
+  1 Go back to the start of the take and play it, with your hands off the FM-1 (any-play): Record · With no key held and the arp off, Wren is silent. What you hear is the take
+  2 HoldKEY 9 > over1: KEY 9 · Play over the take, and you hear both [4 28 232 80, 23 148 52 22]
+  3 Stop the app or the tape (any-stop): Record · With no key held and the arp off, Wren is silent. What you hear is the take
+
+Record the arp in an app
+  The arp keeps its own tempo and can't follow the app's, so set the app to match. Nobody has recorded it this way yet.
+  starts on over-done: Record · With the arp off to begin with, turn it on, record it on a computer or iPad, and turn it off
+  1 PressARP opens ARP > arp-stopped: ARP · Opens ARP
+  2 PressARP turns it on > arp-on-again: ARP · Pressed again there, turns the arp on [4 27 232 20]
+  3 Set the app to the TEMPO on the ARP screen (pc-bpm): Record · With the arp off to begin with, turn it on, record it on a computer or iPad, and turn it off
+  4 Start recording on the synth's track in the app (pc-rec): Record · With the arp off to begin with, turn it on, record it on a computer or iPad, and turn it off
+  5 HoldKEY 1 > arp-tapped: KEY 1 · Press it on the app's first beat, since the arp starts with the key
+  6 Let go, and stop the app (pc-stop): Record · With the arp off to begin with, turn it on, record it on a computer or iPad, and turn it off
+  7 PressARP turns it off > arp-off: ARP · Turns the arp off, so the take can play without Wren [4 27 232 20]
+
+== Every screen
+
+Save
+  starts on arp-stopped: SAVE · Nothing is kept until you press it
+  1 PressSAVE > saved: SAVE · Nothing is kept until you press it [4 2 232 22]
+
+What puts a chord back
+  A key keeps the version and voicing you leave it on.
+  Dealing its row again clears both.
+  Genre, Size, Deviation or Bass puts every key's version back as dealt and keeps the voicings.
+
+If you hear nothing
+  Wren only sends MIDI, so the sound and the volume are your synth's. MASTER does nothing here.
+  Wren sends on MIDI channel 1.
+  The FM-1 keeps one Bluetooth MIDI connection at a time. If your synth can't find it, disconnect the other device first.
+  OUT on the FEEL screen lights USB or BT when that connection is up.
+
+If you hear every note twice
+  Wren plays through USB and Bluetooth at once. If the same computer or iPad has both, disconnect one.
+
+What does nothing
+  SEL, ENV, LFO, GLO, PLAY, REC and MASTER have no job in Wren.
+
+== The screens, each by a sum of its picture
+  arp d69aec0c
+  arp-gate 562ff50f
+  arp-key ea181b60
+  arp-octaves 504399ab
+  arp-off bfb818bd
+  arp-on 66bfaf88
+  arp-on-again 6300daa8
+  arp-pattern 4e6d5929
+  arp-rate 276c31c8
+  arp-shaped bf01157b
+  arp-stopped fec0c6
+  arp-tap 7d66fb9f
+  arp-tapped ce812bbf
+  arp-tempo 4d77bcd2
+  arp-timed b91ec257
+  chord 6956d1b7
+  chord-bass 7856c512
+  chord-dev c8d32f1c
+  chord-genre 9ae67173
+  chord-set 50e77f34
+  chord-size ecd20276
+  color1 d5a15e19
+  color2 be5d909
+  color3 14757aa6
+  color4 a302c04d
+  dealt c0f7a7ab
+  feel f48e1112
+  feel-dir 7f4a3092
+  feel-hum 7f91266d
+  feel-set 66ee1c1f
+  feel-strum 38096987
+  feel-vl 4b060c2
+  flip1 b7adca50
+  flip2 3a974610
+  flip3 1b85e007
+  flip4 90c6c21b
+  hold-key 34e84439
+  hold-off 46edd0d
+  hold-on 5437b781
+  key-up a154e456
+  key1 9f7b9f97
+  key13 c99c9f0e
+  key2 94734169
+  key3 18a74942
+  key4 72a0cd8f
+  key5 2f6c7ed3
+  key9 d00041e5
+  keyed d7c9309d
+  oct-down dcc016e0
+  oct-up 9a7dd331
+  over-done c6558688
+  over1 3c2e085d
+  played cc21e6c7
+  played13 aefea27b
+  played4 490bd28d
+  row1 5919fadf
+  row2 d6de7fc8
+  row3 c645fbe0
+  row4 330dd37b
+  rows 6e4eeaf2
+  saved 9384863d
+  scale-up 424515c9
+  scaled d96374b7
+  sus1 f0d09315
+  sus2 5531cd6c
+  sus3 f6c8ce52
+  sus4 4a09192
+  take1 9eef8d14
+  take2 e2dd4a3a
+  take3 657d39da
+  take4 8c95f695
+  taken 71708a01
+  unplayed 8e0ca3e8
+  voice1 e83c36fb
+  voice2 c853cb06
+  voice4 39deecf1

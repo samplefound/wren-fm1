@@ -1,0 +1,46 @@
+/build/
+/sdk/lib/*
+!/sdk/lib/libfm1_engine.a
+!/sdk/lib/libc.a
+!/sdk/lib/libcompiler_rt.a
+/sdk/tools/*
+!/sdk/tools/pack/
+/sdk/tools/pack/*
+!/sdk/tools/pack/boot-config.bin
+!/sdk/tools/pack/cfg_tool.bin
+!/sdk/tools/pack/ota.bin
+!/sdk/tools/pack/uboot.boot
+/sdk/Simulator.json
+/sdk/Simulator.wasm
+/sdk/SimulatorSea.o
+/sdk/Factory.sea
+/sdk/firmware/*
+!/sdk/firmware/FM-1_015.fwsc
+*.key
+*.pem
+*.p12
+.env
+.env.*
+*.pfx
+*.keystore
+id_rsa
+id_ed25519
+/INTERNAL_PROVENANCE.md
+/fm1-open-publish.md
+/.codex-sinco/
+
+# M-VAVE's untouched downloads, flash dumps (unique per-unit data), macOS clutter
+/m-vave/
+/dumps/
+# Screenshots of the units, which show per-unit values such as the chip key
+/screenshots/
+.DS_Store
+# The laptop's packaged firmware page, which page/build.py embeds in Wren x FM-1's install page (firmware binaries stay out of git)
+/firmware/
+# Kit banks built by tools/fm1kit (other people's audio never goes into git), and its compiled helper
+/kits/
+# The RP2040 recovery folder: a third-party tool, its downloads and this unit's dumps
+/recovery/
+*.fm1s
+/tools/fm1kit/.cache/
+__pycache__/

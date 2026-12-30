@@ -1,0 +1,38 @@
+name: Bug report
+description: Something in Wren for the FM-1 does not work the way the README says it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a bug you can make happen again, or a security problem. The details below are what make one possible to track down. Reports are read, and a reply isn't promised.
+  - type: input
+    id: version
+    attributes:
+      label: Wren version
+      description: On the bottom line of the FEEL screen, or the commit if you built it yourself.
+      placeholder: "1.0"
+    validations:
+      required: true
+  - type: input
+    id: synth
+    attributes:
+      label: What Wren was playing, and how it was connected
+      description: For an install problem, your computer and Chrome version instead.
+      placeholder: OP-1 Field over Bluetooth
+    validations:
+      required: true
+  - type: textarea
+    id: did
+    attributes:
+      label: What you did
+      description: Step by step, with the keys, knobs and buttons you used.
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: And what you expected to happen instead. Copy any words on the FM-1's screen or on the install page.
+    validations:
+      required: true
