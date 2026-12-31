@@ -41,6 +41,8 @@ Coming from Frank, M-VAVE's Open firmware or any other custom firmware, put stoc
 
 Notes go out on MIDI channel 1 at a fixed velocity, with a little variation if you turn Humanize up. Wren ignores MIDI coming in.
 
+**If the notes arrive and the Field stays silent, it's on another MIDI channel.** Set it to 1 under COM, then T1, on the MIDI page.
+
 ## Playing an iPad
 
 Over Bluetooth the FM-1 is two devices. **Pair FM1 Community_BLE inside your music app.** It carries the MIDI, and the iPad's own Bluetooth settings don't list it. In GarageBand it's under Settings, Advanced, Bluetooth MIDI Devices.

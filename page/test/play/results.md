@@ -1,6 +1,6 @@
 # Play's test script and its results
 
-**65 passed, 0 failed, 3 not tested.** Page built 2026-12-30 from 178d820. The lines S1 to S23 are in `sequence.md`. "Not tested" means only a real FM-1 can show it.
+**65 passed, 0 failed, 3 not tested.** Page built 2026-12-30 from 7849714. The lines S1 to S23 are in `sequence.md`. "Not tested" means only a real FM-1 can show it.
 
 | # | Line | Do this | Expect | Result |
 | --- | --- | --- | --- | --- |

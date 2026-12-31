@@ -4,7 +4,7 @@ Pick the way to connect that fits your synth, then go down the list. Watch a mov
 == Start here
 
 Connect an OP-1 Field
-  Use Bluetooth. Over USB the Field lists the FM-1 but shows it as disconnected, and no notes arrive.
+  Use Bluetooth. Over USB the Field lists the FM-1 but shows it as disconnected, and no notes arrive. If the notes arrive and nothing sounds, the Field is on another MIDI channel: set it to 1, under COM, then T1, on the MIDI page.
   starts on rows: Connect · Wren makes no sound. The Field plays the chords
   1 On the Field, open COM (op-bt): Connect · Wren makes no sound. The Field plays the chords
   2 Pair FM1 Community B, the Bluetooth one (op-bt): Connect · Wren makes no sound. The Field plays the chords
@@ -246,7 +246,7 @@ What puts a chord back
 
 If you hear nothing
   Wren only sends MIDI, so the sound and the volume are your synth's. MASTER does nothing here.
-  Wren sends on MIDI channel 1.
+  Wren sends on MIDI channel 1 only. An OP-1 Field on any other channel shows the notes arriving but stays silent. Set it to 1 under COM, then T1, on the MIDI page.
   The FM-1 keeps one Bluetooth MIDI connection at a time. If your synth can't find it, disconnect the other device first.
   OUT on the FEEL screen lights USB or BT when that connection is up.
 

@@ -931,7 +931,7 @@ const take = n => ['w' + n, 'hold', 'take' + n, [CHORD, CELL(0, n - 1)], 'KEY ' 
 const ARP_ON = 'Have the arp on and its screen up, as Turn the arp on leaves it.', HEAR = 'Play a key after a turn to hear it. A chord you\'re already holding stays as it was.', EITHER = 'Either set of these black keys works.';
 const PLAY = [
   {group: 'Start here', steps: [
-    {name: 'Connect an OP-1 Field', start: 'rows', note: 'Use Bluetooth. Over USB the Field lists the FM-1 but shows it as disconnected, and no notes arrive.',
+    {name: 'Connect an OP-1 Field', start: 'rows', note: 'Use Bluetooth. Over USB the Field lists the FM-1 but shows it as disconnected, and no notes arrive. If the notes arrive and nothing sounds, the Field is on another MIDI channel: set it to 1, under COM, then T1, on the MIDI page.',
       cap: 'Connect · <b>Wren makes no sound. The Field plays the chords</b>', moves: [
       away('op-bt', ['On the Field, open COM']), away('op-bt', ['Pair FM1 Community B, the', 'Bluetooth one']), away('op-syn', ['Choose a synth']), strike(1, 'The Field plays the chord')]},
     {name: 'Connect a computer', start: 'rows', note: 'The FM-1 is an audio device too. If the computer\'s sound goes quiet, set its sound output back to your speakers. If the app can\'t open FM1 Community, this page may be holding it: reload the page and leave <b>Connect FM-1</b> alone.',
@@ -1002,7 +1002,7 @@ const PLAY = [
     {name: 'Save', start: 'arp-stopped', cap: 'SAVE · <b>Nothing is kept until you press it</b>', moves: [['save', 'press', 'saved', [[4, 2, 232, 22]]]]},
     {name: 'What puts a chord back', list: ['A key keeps the version and voicing you leave it on.', '<b>Dealing its row again</b> clears both.',
       '<b>Genre, Size, Deviation or Bass</b> puts every key\'s version back as dealt and keeps the voicings.']},
-    {name: 'If you hear nothing', list: ['Wren only sends MIDI, so the sound and the volume are your synth\'s. MASTER does nothing here.', 'Wren sends on MIDI channel 1.', 'The FM-1 keeps one Bluetooth MIDI connection at a time. If your synth can\'t find it, disconnect the other device first.', '<b>OUT</b> on the FEEL screen lights USB or BT when that connection is up.']},
+    {name: 'If you hear nothing', list: ['Wren only sends MIDI, so the sound and the volume are your synth\'s. MASTER does nothing here.', 'Wren sends on MIDI channel 1 only. An OP-1 Field on any other channel shows the notes arriving but stays silent. Set it to 1 under COM, then T1, on the MIDI page.', 'The FM-1 keeps one Bluetooth MIDI connection at a time. If your synth can\'t find it, disconnect the other device first.', '<b>OUT</b> on the FEEL screen lights USB or BT when that connection is up.']},
     {name: 'If you hear every note twice', list: ['Wren plays through USB and Bluetooth at once. If the same computer or iPad has both, disconnect one.']},
     {name: 'What does nothing', list: ['SEL, ENV, LFO, GLO, PLAY, REC and MASTER have no job in Wren.']}]}];
 const VERB = {press: 'Press', hold: 'Hold', turn: 'Turn', left: 'Turn left', tap: 'Tap 4 times'};
