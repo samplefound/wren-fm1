@@ -4,7 +4,7 @@
 #include "rn_engine.h"
 #include <string.h>
 
-enum { KEYS_MOST = 16, SPAN_MOST = KEYS_MOST * RN_ARP_OCTAVES, BEAT = 192 };   /* BEAT: the shortest run of pulses every rate goes into */
+enum { KEYS_MOST = 16, SPAN_MOST = KEYS_MOST * RN_ARP_OCTAVES, BEAT = 192, QUARTER = 96 };   /* BEAT: the shortest run of pulses every rate goes into */
 static const uint8_t RATE[RN_RATES] = {96, 64, 48, 32, 24, 16, 12, 8};         /* pulses a step: 1/4, 1/4T, 1/8 and on to 1/32T */
 
 /* ---- One time round a pattern ----
@@ -73,7 +73,8 @@ unsigned rn_arp_round(unsigned pattern, unsigned span, uint8_t out[256])
 /* ---- The notes held, the clock and the note that sounds ---- */
 static struct held { uint8_t note, vel, kept; } keys[KEYS_MOST];     /* in the order pressed; kept: let go, and held by Hold */
 static uint8_t low[KEYS_MOST];                  /* which key is the lowest, the next and so on */
-static unsigned nkeys, start;                   /* start: the first step is due at once */
+static unsigned nkeys, start, rolling, idle;    /* start: the first step is due at once; rolling: the steps run, so a first note
+                                                 * waits for the next one; idle: pulses since anything was held or sounded */
 static struct rn_arp set;
 static uint8_t round_[256];
 static unsigned round_n, round_span, round_pattern;
@@ -99,6 +100,11 @@ static void drop(unsigned kept_only, uint8_t note)
     sort();
 }
 void rn_arp_let_go(void) { drop(1, 0); }
+void rn_arp_take_over(void)
+{
+    nkeys = 0;
+    sort();
+}
 void rn_arp_key(unsigned down, uint8_t note, uint8_t vel, unsigned truly)
 {
     unsigned i = 0;
@@ -111,7 +117,7 @@ void rn_arp_key(unsigned down, uint8_t note, uint8_t vel, unsigned truly)
     }
     if (i < nkeys) { keys[i].vel = vel; keys[i].kept = 0; return; }
     if (nkeys == KEYS_MOST) return;
-    if (!nkeys) start = 1;
+    if (!nkeys) start = !rolling;
     keys[nkeys++] = (struct held){note, vel, 0};
     sort();
 }
@@ -123,7 +129,7 @@ static void silence(void)
 void rn_arp_stop(void)
 {
     silence();
-    nkeys = 0;
+    nkeys = rolling = 0;
     sort();
 }
 void rn_arp_set(const struct rn_arp *a)
@@ -162,7 +168,8 @@ void rn_arp_poll(uint32_t now)
     unsigned played = 0;
     polled = now;
     if (start) {                /* the first note plays at once, and the count begins with it */
-        start = pulse = part = 0;
+        start = pulse = part = idle = 0;
+        rolling = 1;
         step();
         return;
     }
@@ -171,6 +178,9 @@ void rn_arp_poll(uint32_t now)
     for (part += passed * set.tempo; part >= 625U; part -= 625U) {
         if (++pulse == BEAT) pulse = 0;
         if (sounding >= 0) --left;
+        /* Changing keys by hand leaves a gap, and the steps run through it, for a beat. */
+        if (nkeys || sounding >= 0) idle = 0;
+        else if (rolling && ++idle > QUARTER) rolling = 0;
         if (pulse % RATE[set.rate]) continue;
         /* A pass held up by SAVE can owe several steps: only one sounds, and the rest are let pass. */
         if (nkeys && !played) { step(); played = 1; }
@@ -180,7 +190,7 @@ void rn_arp_poll(uint32_t now)
 }
 void rn_arp_init(uint32_t seed)
 {
-    nkeys = start = 0;
+    nkeys = start = rolling = idle = 0;
     memset(&set, 0, sizeof set);
     set.octaves = set.gate = 1;
     set.tempo = 120;

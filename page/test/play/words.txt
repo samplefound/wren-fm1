@@ -145,7 +145,7 @@ Loosen the chords up
 == ARP
 
 Turn the arp on
-  If the ARP screen is already up, one press is enough.
+  If the ARP screen is already up, one press is enough. The arp plays one key at a time: a new key takes over on its next step, even while you still hold the old one.
   starts on feel-set: ARP · Opens its screen, then turns the arp on and off
   1 PressARP opens ARP > arp: ARP · Opens ARP
   2 PressARP turns it on > arp-on: ARP · Pressed again there, turns the arp on [4 27 232 20]
@@ -283,12 +283,12 @@ What does nothing
   color3 14757aa6
   color4 a302c04d
   dealt c0f7a7ab
-  feel f48e1112
-  feel-dir 7f4a3092
-  feel-hum 7f91266d
-  feel-set 66ee1c1f
-  feel-strum 38096987
-  feel-vl 4b060c2
+  feel bf1636d3
+  feel-dir 46ba1904
+  feel-hum 93654bd9
+  feel-set b90b3d60
+  feel-strum c6e9b4f8
+  feel-vl baa8351d
   flip1 b7adca50
   flip2 3a974610
   flip3 1b85e007

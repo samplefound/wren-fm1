@@ -23,11 +23,15 @@ void rn_arp_init(uint32_t seed);
  * off lets go of the notes it kept. */
 void rn_arp_set(const struct rn_arp *a);
 /* A note pressed or let go. With Hold on, a note let go stays, unless `truly`. The first note into an
- * empty arp starts the pattern, on the next poll. Sixteen at most; more are left out. */
+ * empty arp starts the pattern, on the next poll. While its steps still run, for a beat
+ * after the last note ends, it waits for the next step instead. Sixteen at most; more are left out. */
 void rn_arp_key(unsigned down, uint8_t note, uint8_t vel, unsigned truly);
-/* The notes only Hold keeps go, since a new chord takes over. */
+/* The notes only Hold keeps go. */
 void rn_arp_let_go(void);
-/* Every note goes, and what sounds ends. */
+/* Every note goes, since a new chord takes over: from the pattern's start, on the next step. What sounds
+ * plays out its length. */
+void rn_arp_take_over(void);
+/* Every note goes, what sounds ends, and the steps stop. */
 void rn_arp_stop(void);
 /* Ends and starts what is due by `now`, through rn_arp_out. Once a control pass. */
 void rn_arp_poll(uint32_t now);

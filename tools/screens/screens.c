@@ -10,6 +10,7 @@
 #include "render/rn_engine.h"
 #include "render/rn_play.h"
 #include "arp_cases.h"
+#include "cover_sum.h"
 
 const float *sim_render(void);
 const uint16_t *sim_pixels(void);
@@ -56,7 +57,7 @@ enum { L_GENRE, L_SIZE, L_DEV, L_BASS, L_SCALE, L_KEY, L_OCT, L_VOICING, L_HUM, 
        L_ARP, L_PATTERN, L_RATE, L_OCTAVES, L_GATE, L_TEMPO, L_HOLD, NO_LINE };
 enum { INK = 0xf79f, BG = 0x0842, ROW = 0x3148, DIM = 0x94b4, MAJ = 0xfbed, MIN = 0x56fd, DOM = 0xe4de,
        SUS = 0xfd8a, AUG = 0xa70d,       /* Neon's, the set a first boot shows */
-       WREN_GROUND = 0x10e8, WREN_INK = 0x957f, SF_GROUND = 0x3185, SF_PAPER = 0xef7c, SF_PAD = 0xfc36,
+       SF_GROUND = 0x3185, SF_PAPER = 0xef7c, SF_PAD = 0xfc36,
        SF_QUIET = 0xb5d6, SF_HAIR = 0x632c, USB = 1U << FM1_MIDI_USB, BLE = 1U << FM1_MIDI_BLE, BOTH = USB | BLE,
        RECORD_A = GROOVE_LIBRARY_OFFSET, RECORD_B = GROOVE_LIBRARY_OFFSET + 4096, RENDER_MAGIC = 0x524e5246U };
 static const uint8_t white_keys[16] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26};
@@ -333,23 +334,30 @@ static unsigned stale_after(const char *where)
 static uint32_t word(uint32_t at) { uint32_t v; memcpy(&v, sim_flash() + at, 4); return v; }
 
 /* ---- The checks ---- */
+static uint32_t picture_sum(void)
+{
+    uint32_t sum = 0x811c9dc5U;
+    for (unsigned p = 0; p < 240 * 240; ++p) {
+        sum = (sum ^ (sim_pixels()[p] & 255U)) * 0x01000193U;
+        sum = (sum ^ (unsigned)(sim_pixels()[p] >> 8)) * 0x01000193U;
+    }
+    return sum;
+}
 static void intro(void)
 {
     sim_boot(3);    /* clear flash and show the startup animation */
     sim_midi_capture(1);
     clear_sent();
     static const struct { unsigned ms; const char *name; } stills[] = {
-        {1520, "intro-1-typing"}, {1880, "intro-2-return"}, {3000, "intro-3-mark"}, {4500, "intro-4-credit"}};
-    unsigned at = 0;
+        {200, "intro-1-cover"}, {1000, "intro-1-cover-1000"}, {1980, "intro-1-cover-1980"}, {2100, "intro-2-credit"}};
+    unsigned at = 60;     /* wait_ms() below stops 60 ms short of a still, for the paint */
     for (unsigned i = 0; i < 4; ++i) {
         wait_ms(stills[i].ms - at - 60);
         at = stills[i].ms;
         shot(stills[i].name);
         if (i < 3) {
-            /* The title: nothing but Wren's icon's two blues and the steps between them, and the bird up at 3.0 s. */
-            check(only_colors((const uint16_t[]){WREN_GROUND, 0x3a70, 0x6bf7, WREN_INK}, 4), "the title is in Wren's blues alone");
-            unsigned bird = pixels_of(WREN_INK, 50, 100, 95, 128);
-            check(i == 2 ? bird > 250 : !bird, i == 2 ? "the bird shows" : "no bird before the pop");
+            /* Wren's picture, pixel for pixel: the sum tools/splash/cover.py took of cover.png's own pixels. */
+            check(picture_sum() == COVER_SUM, i ? "the startup picture holds still" : "the startup picture is up by 0.2 s, pixel for pixel");
         } else {
             /* Sample Found's screen: the site's colors and the steps from its dark to its paper, and the pad. */
             check(only_colors((const uint16_t[]){SF_GROUND, 0x736d, 0xad75, SF_PAPER, SF_PAD, SF_QUIET, SF_HAIR,
@@ -359,9 +367,10 @@ static void intro(void)
             check(pixels_of(SF_PAPER, 20, 22, 90, 110) == 13 * (32 + 72 + 28) - 3 * 4, "the mark's three bars are whole");
         }
     }
-    check(state().intro, "the intro still runs at 4.5 s");
-    wait_ms(1300);
-    check(!state().intro && state().screen == ROWS, "the intro ends on its own by 5.7 s, on ROWS");
+    wait_ms(3970 - at);
+    check(state().intro, "the startup is still on just before 4 s");
+    wait_ms(130);
+    check(!state().intro && state().screen == ROWS, "the startup ends on its own at 4 s, on ROWS");
     check(state().grid_ready, "the first grid is ready by the time the intro ends");
     sim_boot(3);
     sim_midi_capture(1);
@@ -374,6 +383,25 @@ static void intro(void)
     key_down(5); wait_ms(30);
     check(count(0, FM1_MIDI_USB, 0x90) > 0, "pressed again, it plays");
     key_up(5); wait_ms(30);
+    check(stale_after("after a key cut the picture short") == 0, "nothing of the picture is left behind");
+    unsigned ends = 1;
+    for (unsigned way = 0; way < 21; ++way) {     /* each of the 14 buttons, then each of the 7 knobs */
+        struct rn_screen_state before, after;
+        sim_boot(3);
+        sim_midi_capture(1);
+        clear_sent();
+        wait_ms(500);
+        before = state();
+        if (way < 14) { sim_control(0, way, 1); drain(); wait_ms(30); sim_control(0, way, 0); drain(); wait_ms(30); }
+        else turn(way - 14, 1);
+        after = state();
+        ends &= before.intro && !after.intro && after.screen == ROWS && count(0, FM1_MIDI_USB, 0x90) == 0 &&
+                !memcmp(&before.settings, &after.settings, sizeof before.settings);
+    }
+    check(ends, "every button and knob ends the startup too, and does nothing else");
+    sim_boot(3);
+    sim_control(3, 0, 300); drain(); wait_ms(500);
+    check(state().intro && picture_sum() == COVER_SUM, "MASTER leaves the startup running");
 }
 static void defaults_and_grid(void)
 {
@@ -924,6 +952,21 @@ static void color_sets(void)
     press(EDIT); turn(K1, 1); press(SAVE);
     boot(0);
     check(groove_screen_palette(-1) == 3 && state().settings.genre == saved + 1U, "SAVE keeps the choice");
+    ok = 1;
+    for (unsigned i = 0; i < 4; ++i) {
+        send_color(i);
+        sim_boot(2);    /* flash kept, with the startup */
+        sim_midi_capture(1);
+        clear_sent();
+        wait_ms(500);
+        ok &= state().intro && groove_screen_palette(-1) == (int)i && picture_sum() == COVER_SUM;
+        send_color(3U - i);     /* and a set that arrives while it shows leaves it as it is */
+        ok &= state().intro && groove_screen_palette(-1) == (int)(3U - i) && picture_sum() == COVER_SUM;
+        send_color(i);
+        wait_ms(3500);
+        ok &= !state().intro && sim_pixels()[0] == ground[i];
+    }
+    check(ok, "the startup picture keeps its own colors in every set, and ROWS comes up in the set");
 }
 static void save_and_boot(void)
 {
@@ -1299,6 +1342,58 @@ static unsigned one_at_a_time(unsigned from)
         if (sent[i].port == 1) { held += (sent[i].status & 0xf0) == 0x90 ? 1 : -1; ok &= held == 0 || held == 1; }
     return (unsigned)ok;
 }
+/* The chord as the arp plays it: a note it doubles counts once. */
+static unsigned arp_notes(unsigned k, uint8_t out[RN_NOTES])
+{
+    uint8_t all[RN_NOTES];
+    unsigned n = chord_notes(k, all), to = 0;
+    for (unsigned i = 0; i < n; ++i) if (!i || all[i] != all[i - 1]) out[to++] = all[i];
+    return to;
+}
+static unsigned in(uint8_t note, const uint8_t *chord, unsigned n)
+{
+    for (unsigned i = 0; i < n; ++i) if (chord[i] == note) return 1;
+    return 0;
+}
+/* Every note since `from` sits on one count of `step` ms, within a control pass and rounding, with none missing. */
+static unsigned even_from(unsigned from, double step)
+{
+    static uint8_t got[400];
+    static uint32_t at[400];
+    unsigned n = ons(from, got, at, 400), ok = n > 4;
+    for (unsigned i = 1; i < n; ++i) ok &= fabs(at[i] - at[0] - step * i) <= 13;
+    return ok;
+}
+/* The last note sent on port 1 is one of these. */
+static unsigned last_on(const uint8_t *chord, unsigned n)
+{
+    for (unsigned i = nsent; i-- > 0;) if (sent[i].port == 1 && sent[i].status == 0x90) return in(sent[i].note, chord, n);
+    return 0;
+}
+/* Key a, then key b after `held` ms, with a let go `gap` ms before b (0: still held), at 1/16 and 120 BPM. True
+ * when b's notes go up from its lowest on the count a began, and no note of the old chord comes after. Leaves b down. */
+static unsigned clean_changes(unsigned a, unsigned b, unsigned held, unsigned gap)
+{
+    static uint8_t got[400];
+    static uint32_t at[400];
+    uint8_t notes[RN_NOTES];
+    unsigned n = arp_notes(b, notes), from;
+    key_up(a); key_up(b); wait_ms(700);
+    from = nsent;
+    key_down(a); wait_ms(held);
+    if (gap) { key_up(a); wait_ms(gap); }
+    uint32_t when = now();
+    key_down(b); wait_ms(1500);
+    unsigned got_n = ons(from, got, at, 400), first = 0, ok = 1;
+    while (first < got_n && at[first] < when) ++first;
+    ok &= got_n - first >= 10 && at[first] - when <= 137;
+    for (unsigned i = first; i < got_n; ++i) {
+        int off = (int)((at[i] - at[0]) % 125U);
+        ok &= got[i] == notes[(i - first) % n] && (off <= 12 || off >= 113);
+    }
+    ok &= one_at_a_time(from);
+    return ok;
+}
 static void arp(void)
 {
     enum { MOST = 400 };
@@ -1407,22 +1502,58 @@ static void arp(void)
     check(ok, "As Played follows Direction: Down, highest first, with Strum on Roll and Humanize on Drunk adding no delay");
     check(hard > soft, "and Humanize still scatters the levels");
     turn(K1, -4); turn(K2, -4); turn(K3, -1);
-    /* Two chords together; a note they share is one key. */
-    press(ARP); turn(K1, -30);
-    from = nsent;
-    unsigned m = chord_notes(8, more), all = n, both = 0;
-    for (unsigned i = 0; i < m; ++i) { unsigned f = 0; for (unsigned j = 0; j < n; ++j) f |= more[i] == notes[j]; all += !f; }
-    key_down(3); key_down(8); wait_ms(1500);
-    got_n = ons(from, got, at, MOST);
-    for (unsigned i = 4; i < 4 + all && i < got_n; ++i) { unsigned f = 0; for (unsigned j = 4; j < i; ++j) f |= got[j] == got[i]; both += !f; }
-    check(both == all, "two keys held make one pattern of both chords, a shared note once");
-    after = nsent + 0;
+    /* One key at a time: a new key takes over, on the next step of the same count and from the pattern's start. */
+    press(ARP); turn(K1, -30); turn(K2, -3);
+    unsigned m = chord_notes(8, more);
+    check(clean_changes(3, 8, 940, 0), "a new key takes over on the next step while the old one is still held, from the pattern's start");
+    after = nsent;
     key_up(3); wait_ms(1000);
     got_n = ons(after, got, at, MOST);
-    ok = got_n > 10;
-    for (unsigned i = 1; i < got_n; ++i) { unsigned f = 0; for (unsigned j = 0; j < m; ++j) f |= got[i] == more[j]; ok &= f; }
-    check(ok, "and letting one go leaves the other's notes alone, a shared one with them");
-    /* A version or a voicing while it plays, at once. */
+    ok = got_n >= 7 && got_n <= 9;
+    for (unsigned i = 1; i < got_n; ++i) ok &= in(got[i], more, m) && at[i] - at[i - 1] >= 113 && at[i] - at[i - 1] <= 137;
+    check(ok, "and letting the old key go changes nothing");
+    /* Nor when the two chords share a note: the new key's stays. */
+    unsigned kin = 0;
+    while (kin < RN_PADS && (kin == 8 || !shares_note(kin, 8))) ++kin;
+    key_up(8); wait_ms(700);
+    key_down(kin); wait_ms(300); key_down(8); wait_ms(100); key_up(kin); wait_ms(200);
+    after = nsent;
+    wait_ms(1500);
+    m = arp_notes(8, more);
+    got_n = ons(after, got, at, MOST);
+    unsigned heard = 0;
+    for (unsigned j = 0; j < m; ++j) heard += in(more[j], got, got_n);
+    check(kin < RN_PADS && heard == m, "nor when the two share a note, which the new one keeps");
+    after = nsent;
+    key_down(3); wait_ms(1000);
+    n = chord_notes(3, notes);
+    key_up(3); wait_ms(1200);
+    check(nothing_held() && last_on(notes, n) && count(nsent - 1, 1, 0x90) == 0, "a key that's let go doesn't hand back to one still held");
+    from = nsent;
+    tap(FLIP_KEY); turn(SELECT, 1); wait_ms(600);
+    check(count(from, 1, 0x90) == 0 && nothing_held(), "and Sus, Color, Flip or Voice on that one is saved unheard");
+    key_up(8); wait_ms(1500);
+    check(clean_changes(3, 8, 940, 30), "a key let go just before the next one leaves the count alone");
+    check(clean_changes(3, 8, 940, 450), "and so does a gap just short of a beat");
+    key_up(8); key_down(3); wait_ms(940); key_up(3); wait_ms(860);      /* midway between two steps of the old count */
+    from = after = nsent; pressed = now();
+    key_down(8); wait_ms(300);
+    got_n = ons(after, got, at, MOST);
+    check(got_n && at[0] - pressed <= 12, "after a longer gap the next key plays at once");
+    /* A roll across the keys in under a step, and a mash: only the last one plays. */
+    key_down(1); wait_ms(10); key_down(2); wait_ms(10); key_down(4); wait_ms(10); key_down(6); wait_ms(140);
+    after = nsent;
+    wait_ms(1000);
+    n = chord_notes(6, notes);
+    got_n = ons(after, got, at, MOST);
+    ok = got_n >= 7;
+    for (unsigned i = 0; i < got_n; ++i) ok &= in(got[i], notes, n);
+    check(ok && one_at_a_time(from), "keys rolled faster than a step leave only the last one playing");
+    key_up(1); key_up(2); key_up(4); key_up(6);
+    m = chord_notes(8, more);
+    turn(K2, 3);
+    key_up(8); wait_ms(30); key_down(8); wait_ms(300);
+    /* A version or a voicing while it plays, on the next step. */
     after = nsent;
     tap(FLIP_KEY);
     m = chord_notes(8, more);
@@ -1444,6 +1575,32 @@ static void arp(void)
     check(count(from, 1, 0x80) >= n && field_holds(1, NULL) <= 1 && count(from, 1, 0x90) > 4, "and turned on again the chord goes back to the arp");
     key_up(3); wait_ms(300);
     check(nothing_held(), "and nothing is left sounding after either");
+    /* Off with two keys held, both chords sound; on again, the arp takes the last one pressed. */
+    key_down(8); wait_ms(100); key_down(3); wait_ms(300);
+    press(ARP); wait_ms(300);
+    uint8_t two[RN_NOTES];
+    unsigned eight = arp_notes(8, two), all = arp_notes(3, notes);
+    n = all;
+    for (unsigned i = 0; i < eight; ++i) all += !in(two[i], notes, n);
+    check(field_holds(1, NULL) == all, "off with two keys held, both chords sound");
+    press(ARP); wait_ms(100);
+    from = nsent;
+    wait_ms(1000);
+    got_n = ons(from, got, at, MOST);
+    ok = got_n > 6;
+    for (unsigned i = 0; i < got_n; ++i) ok &= in(got[i], notes, n);
+    check(ok, "and on again the arp plays the last one pressed");
+    /* The same when the last one pressed has been let go: the last of those still held. */
+    key_down(13); wait_ms(200); key_up(13); wait_ms(100);
+    press(ARP); wait_ms(100); press(ARP); wait_ms(100);
+    from = nsent;
+    wait_ms(1000);
+    got_n = ons(from, got, at, MOST);
+    ok = got_n > 6;
+    for (unsigned i = 0; i < got_n; ++i) ok &= in(got[i], notes, n);
+    check(ok, "or the last one still held, when that one was let go");
+    key_up(8); key_up(3); wait_ms(300);
+    check(nothing_held(), "with nothing left over");
 }
 static void hold(void)
 {
@@ -1465,7 +1622,7 @@ static void hold(void)
     unsigned got_n = ons(from, got, at, 400), ok = got_n >= 5;
     for (unsigned i = 0; i < got_n; ++i) { unsigned f = 0; for (unsigned j = 0; j < n; ++j) f |= got[i] == notes[j]; ok &= f; }
     check(ok, "with it on, the pattern goes on after the key is let go");
-    /* A new key alone takes over; one pressed while another is down joins in. */
+    /* A new key takes over. */
     n = chord_notes(10, notes);
     key_down(10); wait_ms(100); key_up(10);
     from = nsent;
@@ -1474,17 +1631,20 @@ static void hold(void)
     ok = got_n >= 5;
     for (unsigned i = 0; i < got_n; ++i) { unsigned f = 0; for (unsigned j = 0; j < n; ++j) f |= got[i] == notes[j]; ok &= f; }
     check(ok, "the next chord takes over from the one it kept");
-    unsigned a = chord_notes(1, notes), distinct = 0, want = a;
-    uint8_t other[RN_NOTES];
-    unsigned b = chord_notes(12, other);
-    for (unsigned i = 0; i < b; ++i) { unsigned f = 0; for (unsigned j = 0; j < a; ++j) f |= other[i] == notes[j]; want += !f; }
+    /* With both keys down, the last one is what Hold keeps. */
     key_down(1); wait_ms(20); key_down(12); wait_ms(20); key_up(1); wait_ms(20); key_up(12);
     wait_ms(300);
+    n = chord_notes(12, notes);
     from = nsent;
-    wait_ms(3000);
+    wait_ms(1500);
     got_n = ons(from, got, at, 400);
-    for (unsigned i = 0; i < got_n; ++i) { unsigned f = 0; for (unsigned j = 0; j < i; ++j) f |= got[j] == got[i]; distinct += !f; }
-    check(distinct == want, "keys played together are kept together");
+    ok = got_n >= 9;      /* 163 ms a step at 92 BPM */
+    for (unsigned i = 0; i < got_n; ++i) ok &= in(got[i], notes, n);
+    check(ok, "of two keys held together, Hold keeps the last one");
+    /* A chord kept by Hold hands over on the same count too. */
+    key_down(5); wait_ms(60); key_up(5);
+    wait_ms(1500);
+    check(even_from(from, 60000. / 92 / 4), "and the count never moves as chords change under Hold");
     tap(HOLD_KEY);
     check(!state().settings.arp.hold && !black_led(HOLD_KEY), "HOLD again goes out");
     wait_ms(300);

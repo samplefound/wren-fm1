@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in Wren for the FM-1 does not work the way the README says it should.
+description: Something in Wren × FM-1 does not work the way the README says it should.
 labels: ["bug"]
 body:
   - type: markdown

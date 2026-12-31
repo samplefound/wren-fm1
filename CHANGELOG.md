@@ -2,6 +2,12 @@
 
 What changed in each version of Wren × FM-1, newest first.
 
+## 1.1 (2026-12-31)
+
+- **Under the arp, a new key takes over from the one before,** on the arp's next step and from the start of the pattern, even while you still hold the old one. The beat no longer starts again when you change keys, unless you pause for more than a beat. Two held keys no longer play as one arp.
+- **An update ID of Wren's own,** `FM-1_8973600`. Wren 1.0 answered with the ID of M-VAVE's Open V14, so an install page couldn't tell the two apart. Your FM-1 updates from 1.0 as usual, with your settings kept.
+- **A new startup picture,** six small birds on three wires under Wren's name, in place of the name typing itself. The Firmware Hub cover is the same picture without the name.
+
 ## 1.0 (2026-12-30)
 
 - **First public release.** Sixteen chords on the white keys, sent as MIDI over Bluetooth, or over USB to a computer.

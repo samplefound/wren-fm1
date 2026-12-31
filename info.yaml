@@ -20,7 +20,7 @@ source_status: open
 hosts:
   - device: m-vave-fm-1
     tested:
-      - { version: "1.0", result: works, on: hardware }
+      - { version: "1.1", result: works, on: hardware }
 features: [generative, chord-mode, scales, arpeggiator, midi, usb-midi, ble-midi, usb-device]
 tags: [chords, controller]
 install:

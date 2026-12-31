@@ -782,11 +782,13 @@ async function runRestore(about) {
 const UNIT = {
   stock: u => ['FM-1 connected: stock V15', 'It runs M-VAVE\'s stock firmware (' + u.identity + ').'],
   same: () => ['FM-1 connected: ' + NAME, 'It already runs the build on this page.'],
-  update: u => ['FM-1 connected', 'It runs Frank × FM-1, M-VAVE\'s Open firmware or another build of ' + NAME + ' (' + u.identity + ', build ' + String(u.build).slice(0, 16) + ').'],
+  update: u => ['FM-1 connected', 'It runs ' + (herOwn(u) ? '' : 'Frank × FM-1, M-VAVE\'s Open firmware or ') + 'another build of ' + NAME + ' (' + u.identity + ', build ' + String(u.build).slice(0, 16) + ').'],
   loader: () => ['FM-1 in update mode', 'A firmware write didn\'t finish, and the FM-1 is waiting for the rest.'],
   unknown: u => ['FM-1 connected: other firmware', 'It runs ' + u.identity + ', which this page doesn\'t install over. The way back can try stock V15.'],
   v16: () => ['FM-1 connected: stock V16', 'It runs M-VAVE\'s newer stock firmware. Wren goes on over V15 and hasn\'t been tried here with V16. See V15 and V16 in step 3 before you change anything.'],
 };
+/* Wren has answered with an ID of her own since 1.1. Up to 1.0 she gave the one Open V14 and older builds of Frank give. */
+const herOwn = u => !!pkg && u.identity === pkg.product;
 /* V16 is treated as any firmware this page doesn't install over, but it's named for what it is. */
 const wording = u => u.kind === 'unknown' && u.identity === V16 ? 'v16' : u.kind;
 const HOW = 'Plug the FM-1 in by USB, switch it on, press Connect FM-1, and allow MIDI if Chrome asks.';
@@ -810,6 +812,7 @@ const RELEASE = $('fwRelease').textContent.trim();
 const INSTALL_NOTE = {
   stock: ['Stock V15', 'The first install goes through M-VAVE\'s force flash'],
   update: ['Update', 'Installs ' + NAME + ' ' + RELEASE + ' over the build on the FM-1. If that\'s Frank or M-VAVE\'s Open firmware, restore V15 first (The way back): going straight over hasn\'t been tried'],
+  own: ['Update', 'Installs ' + NAME + ' ' + RELEASE + ' over the build of Wren on the FM-1'],
   same: ['Installed', 'This FM-1 already runs this build of Wren. There\'s nothing to install'],
   loader: ['Update mode', 'A firmware write didn\'t finish. If it was Wren\'s install or update, Install Wren finishes it. After anything else, restore V15 first (The way back)'],
   cut: ['Update mode', 'A V15 restore didn\'t finish. Restore original V15 finishes it (The way back), then Wren can go on'],
@@ -890,7 +893,7 @@ function render() {
   // Stock V15 can't be backed up from here (step 2 says so), so its box doesn't ask for a backup (punch list 11).
   $('iBackedText').textContent = unit && /^(stock|v16)$/.test(wording(unit)) ? 'I\'ve saved what I can (step 2)' : 'I\'ve backed up (step 2)';
   $('iGo').hidden = !$('iConfirm').hidden;
-  const ic = JOB.i || (!pkg && fwError ? ['Firmware', adviceFor(fwError).what.replace(/\.$/, '')] : unit ? INSTALL_NOTE[unit.kind === 'loader' && v15Cut ? 'cut' : wording(unit)] : ['Install', away]);
+  const ic = JOB.i || (!pkg && fwError ? ['Firmware', adviceFor(fwError).what.replace(/\.$/, '')] : unit ? INSTALL_NOTE[unit.kind === 'loader' && v15Cut ? 'cut' : unit.kind === 'update' && herOwn(unit) ? 'own' : wording(unit)] : ['Install', away]);
   caption('iCap', ic[0], ic[1], !JOB.i && !!unit && unit.kind === 'same');
   // The way back.
   picture($('rFig'), 'r');
@@ -973,7 +976,7 @@ const PLAY = [
       ['k3', 'turn', 'feel-dir', [LINE(2), KNOB(2)], 'DIRECTION · <b>The order they roll in</b>'],
       ['k4', 'turn', 'feel-vl', [LINE(3), KNOB(3)], 'VOICE-LEAD · <b>Keeps each chord close to the one before it</b>']]}]},
   {group: 'ARP', open: 'ARP', steps: [
-    {name: 'Turn the arp on', start: 'feel-set', note: 'If the ARP screen is already up, one press is enough.', cap: 'ARP · <b>Opens its screen, then turns the arp on and off</b>', moves: [OPENS('arp', 'ARP'), ['arp', 'press', 'arp-on', [LINE(0)], 'ARP · <b>Pressed again there, turns the arp on</b>', 'turns it on'],
+    {name: 'Turn the arp on', start: 'feel-set', note: 'If the ARP screen is already up, one press is enough. The arp plays one key at a time: a new key takes over on its next step, even while you still hold the old one.', cap: 'ARP · <b>Opens its screen, then turns the arp on and off</b>', moves: [OPENS('arp', 'ARP'), ['arp', 'press', 'arp-on', [LINE(0)], 'ARP · <b>Pressed again there, turns the arp on</b>', 'turns it on'],
       ['w1', 'hold', 'arp-key', [], 'KEY 1 · <b>A held chord now plays one note at a time</b>']]},
     {name: 'Shape the arp', start: 'arp-key', note: ARP_ON + ' Hold a key while you turn, to hear it.', cap: 'ARP · <b>Knobs 1 to 4: Pattern, Rate, Octaves and Gate</b>', moves: [
       ['k1', 'turn', 'arp-pattern', [LINE(1), KNOB(0)], 'PATTERN · <b>25 orders to play the notes in</b>'],

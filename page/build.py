@@ -61,8 +61,10 @@ NAME = "Wren × FM-1"
 OUT_NAME = NAME + ".html"
 SITE_NAME = "wren-fm1.html"
 HOME, SITE_HOME = 'href="https://samplefound.com/', 'href="../'      # home, and Wren's page there twice
+# What a browser tab and a search result show on the site. The double-click page keeps the name alone.
+TITLE = "Wren × FM-1: chord generator firmware"
 # What a search result and a shared link say on the site: the page's description, and its picture there with the picture's words.
-ABOUT = "Play chords on a synth or a computer from an M-VAVE FM-1. Back up what's on it, install Wren over USB from Chrome, then learn every move."
+ABOUT = "Play chords on a synth or a computer from an M-VAVE FM-1. Install Wren over USB from Chrome, then learn every move."
 SHARE = ("wren", "Wren, chord generator: finds a voice for every chord.")
 # What the source must hold exactly, its script included: includes, styles, fonts, pictures, stamps and releases.
 MARKERS = (4, 2, 5, 1, 1, 2)
@@ -86,13 +88,13 @@ def site_head(html):
         die("%s has %d titles, or a canonical link already." % (SOURCE, len(title)))
     url = "https://samplefound.com/"
     at = url + "apps/" + SITE_NAME[:-len(".html")]
-    og = [("type", "website"), ("site_name", "Sample Found"), ("title", title[0]), ("description", ABOUT), ("url", at),
+    og = [("type", "website"), ("site_name", "Sample Found"), ("title", TITLE), ("description", ABOUT), ("url", at),
           ("image", url + "assets/share/%s.png" % SHARE[0]), ("image:type", "image/png"), ("image:width", "1200"), ("image:height", "630"), ("image:alt", SHARE[1])]
     tags = ['<meta name="description" content="%s">' % ABOUT, '<link rel="canonical" href="%s">' % at]
     tags += ['<meta property="og:%s" content="%s">' % t for t in og]
     tags += ['<meta name="twitter:card" content="summary_large_image">', '<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">',
              '<link rel="apple-touch-icon" href="../assets/marks/sample-found/sf-icon-180.png">']
-    return html.replace("</title>\n", "</title>\n" + "\n".join(tags) + "\n", 1)
+    return html.replace("<title>%s</title>\n" % title[0], "<title>%s</title>\n" % TITLE + "\n".join(tags) + "\n", 1)
 
 
 def read(rel):

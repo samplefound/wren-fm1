@@ -1,5 +1,7 @@
 # Wren × FM-1
 
+![Twelve small birds in blue, purple, red and orange stand on three wires, four to a wire.](listing.png)
+
 Finds a voice for every chord.
 
 Sample Found's [Wren](https://samplefound.com/wren) chord generator, as its own firmware for the M-VAVE FM-1. The sixteen white keys hold four chord progressions, four keys to a row. Hold a key and its chord goes out as MIDI, over Bluetooth to a synth, or over USB to a computer. It was made to play an OP-1 Field.
@@ -87,7 +89,7 @@ The white keys, left to right, are rows 1 to 4, four keys to a row. Left to righ
 - **Genre, Size, Deviation and Bass put every key back as dealt,** and keep the voicings.
 - **Genre sets Size and Bass to its own** until you turn either one yourself.
 - **SUS, COLOR, FLIP and the voicing change the chord you're holding.** Anything else you change while a key is down is heard at its next press.
-- **The arp has 25 patterns** at rates from 1/4 to 1/32T, over one to four octaves, and keeps its own tempo, 40 to 240 BPM. It can't follow another device's clock yet. Strum rests while it's on, and Direction sets the order of the As Played patterns.
+- **The arp has 25 patterns** at rates from 1/4 to 1/32T, over one to four octaves, and keeps its own tempo, 40 to 240 BPM. It plays one key at a time: a new key takes over on its next step, even while you still hold the old one. It can't follow another device's clock yet. Strum rests while it's on, and Direction sets the order of the As Played patterns.
 - **Nothing is kept until you press SAVE.**
 
 Each chord's color is its kind: red for major, teal for minor, orange for sus, plum for dominant, green for augmented.
@@ -102,11 +104,11 @@ For a bug you can make happen again, open an [issue](https://github.com/samplefo
 
 ## What changed from M-VAVE's firmware
 
-This is a modified version of [M-VAVE's FM1 Open V14](https://github.com/m-vave/fm1_open), at commit `4c7496d`, changed by Sample Found between 2026-11-22 and 2026-12-30.
+This is a modified version of [M-VAVE's FM1 Open V14](https://github.com/m-vave/fm1_open), at commit `4c7496d`, changed by Sample Found between 2026-11-22 and 2026-12-31.
 
-- `app/screen.c` is new: Wren's four screens, the startup and the controls. `app/splash.h`, `app/title.h`, `app/letters.h` and `app/palettes.h` are new too: Sample Found's startup screen, Wren's name, and the screens' lettering and four color sets.
+- `app/screen.c` is new: Wren's four screens, the startup and the controls. `app/splash.h`, `app/letters.h` and `app/palettes.h` are new too: Sample Found's startup screen, and the screens' lettering and four color sets.
 - `app/transfer.c` answers one more command, 24, which asks for or sets the screen's color set.
-- `app/render/` is Wren's chord engine, arp, player and symbol.
+- `app/render/` is Wren's chord engine, arp, player and startup picture.
 - `app/midi_router.c` sends only Wren's chords and answers no MIDI coming in.
 - `app/project.c`, `app/samples.c`, `app/transfer.c`, `app/instrument.h`, `app/fm_library.c`, `app/fm_patch.h` and `web/engine/Simulator.c` are changed to match. The preset and factory voice files are gone.
 - `sdk/` is M-VAVE's, unchanged.
@@ -119,13 +121,13 @@ The firmware builds on Windows x64 with PowerShell, `curl.exe`, `tar.exe` and th
 
 ~~~powershell
 $env:FM1_PI32_TOOLCHAIN = 'C:\JL\pi32'
-$env:FM1_SOURCE_URL = 'https://github.com/samplefound/wren-fm1/archive/refs/tags/v1.0.zip'
+$env:FM1_SOURCE_URL = 'https://github.com/samplefound/wren-fm1/archive/refs/tags/v1.1.zip'
 .\build.bat --package
 ~~~
 
 If you change anything, `FM1_SOURCE_URL` has to be the HTTPS address of your own source, since the page hands it to everyone who installs. For a local build with no page, run `./sdk/Build.ps1 -FirmwareOnly -Toolchain 'C:\JL\pi32'`.
 
-It writes `build/dx7/generated/FM1_OFFICIAL_OPEN.fwsc` and M-VAVE's own workbench page, `build/official-web/FM1-Official-Open-Source.html`. Copy that page into `firmware/`, then build Wren's install page on any machine with Python 3 and git. Use a `git clone` checked out at `v1.0`, since the build checks `app/` against that tag, which a zip of the source doesn't have:
+It writes `build/dx7/generated/FM1_OFFICIAL_OPEN.fwsc` and M-VAVE's own workbench page, `build/official-web/FM1-Official-Open-Source.html`. Copy that page into `firmware/`, then build Wren's install page on any machine with Python 3 and git. Use a `git clone` checked out at `v1.1`, since the build checks `app/` against that tag, which a zip of the source doesn't have:
 
     python3 -I page/build.py
 

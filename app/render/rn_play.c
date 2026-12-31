@@ -40,6 +40,7 @@ static struct key keys[KEYS];
 static uint8_t sounding[128];
 static uint32_t rng, resets;
 static struct rn_arp arp;
+static unsigned arp_key;        /* the key the arp plays: the last one struck */
 static unsigned truly;          /* a note ended now is let go even with the arp's Hold on */
 /* asked: notes owed a note-off; taken: notes the link took a note-on for, and no note-off since */
 /* ending: what recovery still has to end; recent: note-offs the link took lately, in two 100 ms halves */
@@ -197,13 +198,18 @@ void rn_play_press(unsigned key, const uint8_t *notes, unsigned n, unsigned huma
                    uint32_t now)
 {
     if (key >= KEYS || !n || n > RN_NOTES || humanize >= RN_HUMANIZES || strum >= RN_STRUMS || dir >= RN_DIRECTIONS) return;
-    silence(key);
-    if (arp.on) {
-        unsigned down = 0;
-        for (unsigned i = 0; i < KEYS; ++i) down |= keys[i].down;
-        if (!down) rn_arp_let_go();
-        strum = 0;
+    /* One key at a time under the arp (Worn PK, 2026-12-29, on the web: "Clean changes only"). A new key takes over
+     * from the one before, held or not, and a key that isn't the arp's any more changes its chord unheard. */
+    if (arp.on && keys[key].down) {
+        if (key != arp_key) return;
+    } else if (arp.on) {
+        for (unsigned i = 0; i < KEYS; ++i) keys[i].n = 0;
+        memset(sounding, 0, sizeof sounding);
+        rn_arp_take_over();
+        arp_key = key;
     }
+    silence(key);
+    if (arp.on) strum = 0;
     struct key *k = &keys[key];
     unsigned order[RN_NOTES];
     strum_order(n, dir, order);
@@ -308,7 +314,7 @@ void rn_play_init(uint32_t seed)
     ports[0].id = FM1_MIDI_USB;
     ports[1].id = FM1_MIDI_BLE;
     rng = seed ? seed : 1;
-    resets = 0;
+    resets = arp_key = 0;
     memset(&arp, 0, sizeof arp);
     rn_arp_init(rng ^ 0x61727069U);
 }

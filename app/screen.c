@@ -306,6 +306,7 @@ static const char *const notices[NOTICES] = {"SAVING", "SAVED", "PLAY A KEY FIRS
 
 static unsigned screen, booted, intro, quiet;
 static int last_key = -1;
+static uint32_t presses, pressed_as[RN_PADS];      /* each key's last press, counted from 1 */
 static uint32_t intro_at, quiet_at, frame_ms, frame_time, held_keys, resets_seen;
 static uint64_t led_cache;
 static uint32_t previous_buttons, previous_keys, blocked_keys;
@@ -576,7 +577,7 @@ static void chord_page(void)
 }
 /* The release, which page/build.py reads (RENDER_RELEASE must stay digits and dots), and a beta's
  * letters after it, empty for a release. Claude's call, 2026-11-22, after Frank's "1.1B1". */
-#define RENDER_RELEASE "1.0"
+#define RENDER_RELEASE "1.1"
 #define RENDER_BETA ""
 static void feel_page(void)
 {
@@ -622,45 +623,24 @@ static void arp_page(void)
     strip(labels, values);
 }
 
-/* ---- The intro (mockup 1's [07], 2026-11-22; Wren's name and colors 2026-12-28) ----
- * Frank's, with Wren typed: an underscore cursor blinks, then types Wren in the lettering of its
- * MPC plugin (title.h). The cursor returns to the start of the line, blinks, and pops into Wren's singing bird. All of it
- * is in the two blues of Wren's icon. Then Sample Found's screen (splash.h), the same on every
- * firmware, and ROWS. It ends at 5,460 ms. Wren and the bird are centered as a pair, with 10 px
- * between them. */
+/* ---- The intro ----
+ * Wren's picture, whole and still (cover.h; Worn PK, 2026-12-31), then Sample Found's screen (splash.h), the same on
+ * every firmware, and ROWS. The picture is the one the Firmware Hub shows, with the name added. It took the
+ * place of a typed name and one bird, and like them it keeps its own colors in every color set. Each is up for
+ * 2 seconds, and any key, button or knob but MASTER goes on to ROWS. */
 #include "splash.h"
-#include "title.h"
-#include "render/bird.h"
-enum { INTRO_CURSOR = 400, INTRO_BLINK_OFF = 800, INTRO_BLINK_ON = 1100, INTRO_TYPE = 1300, INTRO_LETTER = 110,
-       INTRO_RETURN = 1740, INTRO_RETURN_OFF = 2040, INTRO_POP = 2240, INTRO_POP_FRAME = 40,
-       INTRO_CREDIT_AT = 3460, INTRO_END = 5460,
-       TITLE_X = 111, TITLE_TOP = 106, CURSOR_W = 14, MARK_X = 84, MARK_Y = TITLE_TOP + 14 };
-static void intro_title(uint32_t t)
-{
-    unsigned typed = t < INTRO_TYPE ? 0 : (t - INTRO_TYPE) / INTRO_LETTER + 1, cursor = 0, frame = 0;
-    if (typed > TITLE_LETTERS) typed = TITLE_LETTERS;
-    /* The cursor: 0 none, 1 to 4 where that letter goes, 9 returned to the start of the line. */
-    if (t >= INTRO_CURSOR && t < INTRO_TYPE) cursor = t < INTRO_BLINK_OFF || t >= INTRO_BLINK_ON;
-    else if (t >= INTRO_TYPE && typed < TITLE_LETTERS) cursor = typed + 1;
-    else if (t >= INTRO_RETURN && t < INTRO_RETURN_OFF) cursor = 9;
-    if (t >= INTRO_POP) frame = t < INTRO_POP + INTRO_POP_FRAME ? 1 : t < INTRO_POP + 2 * INTRO_POP_FRAME ? 2 : 3;
-    if (!element(SIG_INTRO, typed | cursor << 4 | frame << 8, 0, TITLE_TOP - 6, 240, 40)) return;
-    unsigned end = typed ? title_ends[typed - 1] : 0;
-    title_draw(TITLE_X, TITLE_TOP, end);
-    if (cursor) paint_fill(cursor == 9 ? MARK_X - CURSOR_W / 2 : TITLE_X + end + (typed ? 3 : 0), TITLE_TOP + TITLE_H - 4, CURSOR_W, 4, WREN_INK);
-    if (frame--) splash_mask(MARK_X - birds[frame].w / 2U, MARK_Y - birds[frame].h / 2U, birds[frame].w, birds[frame].h,
-                             birds[frame].bits, bird_ramp);
-}
+#include "render/cover.h"
+enum { INTRO_CREDIT_AT = 2000, INTRO_END = 4000 };
 static void draw_page(void)
 {
     uint32_t t = frame_time - intro_at;
     unsigned page = !intro ? screen : t < INTRO_CREDIT_AT ? INTRO_TITLE : INTRO_CREDIT;
     if (page != cache->shown_page) {
         cache->shown_page = page;
-        paint_fill(0, 0, 240, 240, page == INTRO_TITLE ? WREN_GROUND : page == INTRO_CREDIT ? SPLASH_GROUND : BG);
+        paint_fill(0, 0, 240, 240, page == INTRO_TITLE ? COVER_GROUND : page == INTRO_CREDIT ? SPLASH_GROUND : BG);
         memset(cache->sig, 0xff, sizeof cache->sig);
     }
-    if (page == INTRO_TITLE) { intro_title(t); return; }
+    if (page == INTRO_TITLE) { if (element(SIG_INTRO, 0, 0, 0, 240, 240)) cover(); return; }
     if (page == INTRO_CREDIT) { if (element(SIG_INTRO, 1, 0, 0, 240, 240)) splash(); return; }
     header();
     if (screen == ROWS) rows_page();
@@ -935,7 +915,8 @@ static void knobs(const struct fm1_controls *c, uint32_t pressed, uint32_t now)
 }
 /* A white key strikes its chord as voiced and holds it while it's held. A chord that a setting changes
  * while it sounds rings out as struck, and the new one plays at the next press (Worn PK's pick,
- * 2026-11-22, Wren for MPC's rule); only Voice, Sus, Color and Flip are heard at once. Two keys held together both sound. Before the first grid is ready a key
+ * 2026-11-22, Wren for MPC's rule); only Voice, Sus, Color and Flip are heard at once. Two keys held together both sound,
+ * except under the arp, which plays the last one. Before the first grid is ready a key
  * plays nothing. */
 static void play_keys(uint32_t down, uint32_t up, uint32_t now)
 {
@@ -946,6 +927,7 @@ static void play_keys(uint32_t down, uint32_t up, uint32_t now)
         strike(k, now);
         held_keys |= 1U << k;
         last_key = (int)k;
+        pressed_as[k] = ++presses;
     }
 }
 static unsigned encoder_active(const int16_t values[7])
@@ -973,10 +955,16 @@ static void apply_controls(struct fm1_controls *c, uint32_t now)
     }
     knobs(c, pressed, now);
     if (pressed & BUTTON(SEQ)) tempo_tap(now);
-    /* The arp going on or off ends what sounds; the keys still down are struck again, the new way. */
-    if (rn_play_arp(&set.arp) && grid_ready)
+    /* The arp going on or off ends what sounds; the keys still down are struck again, the new way, the last
+     * one pressed last, since the arp plays that one alone. */
+    if (rn_play_arp(&set.arp) && grid_ready) {
+        unsigned newest = RN_PADS;
         for (unsigned k = 0; k < RN_PADS; ++k)
-            if (held(k)) strike(k, now);
+            if (held(k) && (newest == RN_PADS || pressed_as[k] > pressed_as[newest])) newest = k;
+        for (unsigned k = 0; k < RN_PADS; ++k)
+            if (held(k) && k != newest) strike(k, now);
+        if (newest < RN_PADS) strike(newest, now);
+    }
     play_keys(key_down, key_up, now);
     for (unsigned k = 0; k < BLACK_KEYS; ++k)
         if (key_down & 1U << black_keys[k]) black_key(black_does[k], now);

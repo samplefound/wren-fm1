@@ -306,13 +306,16 @@ async function newUser() {
   step('V15 always with force, as M-VAVE\'s page restores it', fake.calls.slice(3).join(' ') === 'v15 connect! v15 install! v15 connect! v15 install!', fake.calls.join(' '));
 }
 
-async function update() {
-  scenario = 'update';
+/* From 1.1 Wren answers as herself. 1.0 answered as M-VAVE's Open V14 does, so an update starts from either. */
+const update = () => updating('update', L.facts.product), updateOld = () => updating('from 1.0', 'FM-1_8000014');
+async function updating(name, identity) {
+  scenario = name;
   const {w, d} = await open('backup');
   const b = bank(w, [kit(w, 1, [3, 2, 1, 1, 0, 1, 1, 2]), kit(w, 2, [2, 2, 0, 0, 0, 0, 1, 1])], ['ONE', 'TWO']), prj = project(w);
-  const {fake, downloads} = wire(w, {firmware: {identity: L.facts.product, kind: 'open', build: L.facts.other_build_id}, bank: b.bank, first: b.first, kits: 2, multi: true, project: prj});
-  step('connect: another build, named as Frank, Open or another Wren', await connected(d, 'FM-1 connected') && text(d, 'devNote').includes(L.facts.other_build_id.slice(0, 16)) &&
-    text(d, 'devNote').startsWith('It runs Frank × FM-1, M-VAVE\'s Open firmware or another build of ' + NAME + ' ('), text(d, 'devNote'));
+  const {fake, downloads} = wire(w, {firmware: {identity, kind: 'open', build: L.facts.other_build_id}, bank: b.bank, first: b.first, kits: 2, multi: true, project: prj});
+  const own = identity === L.facts.product;
+  step('connect: another build, named as Wren\'s by her own ID, and as Frank, Open or another Wren by the old one', await connected(d, 'FM-1 connected') && text(d, 'devNote').includes(L.facts.other_build_id.slice(0, 16)) &&
+    text(d, 'devNote').startsWith('It runs ' + (own ? '' : 'Frank × FM-1, M-VAVE\'s Open firmware or ') + 'another build of ' + NAME + ' ('), text(d, 'devNote'));
   click(d, 'backupKits');
   await until(() => downloads.length === 1 && !w.eval('busy') || shown(d, 'bErr'), 30000);
   const kits = downloads[0] ? await bytesOf(downloads[0].blob) : new Uint8Array();
@@ -340,8 +343,9 @@ async function update() {
   /* Punch list 12, 2026-11-09: an older saved page offers Update over a newer build too, so the caption before the
      question names the release this page installs; the question stays as settled. */
   step('update asks first, only the question, Update; the caption named this page\'s release over the build on the FM-1',
-    title === ASK + ' | Update | Update · Installs ' + NAME + ' ' + L.release + ' over the build on the FM-1. If that\'s Frank or M-VAVE\'s Open firmware, restore V15 first (The way back): going straight over hasn\'t been tried', title);
+    title === ASK + ' | Update | Update · Installs ' + NAME + ' ' + L.release + (own ? ' over the build of Wren on the FM-1' : ' over the build on the FM-1. If that\'s Frank or M-VAVE\'s Open firmware, restore V15 first (The way back): going straight over hasn\'t been tried'), title);
   step('update finished', shown(d, 'iDone') && !shown(d, 'iErr'), shown(d, 'iErr') ? d.getElementById('iErr').textContent + ' / ' + fake.log.filter(x => !/^(u17|u48|l[0-9])/.test(x)).concat(['u17 x' + fake.log.filter(x => x === 'u17').length]).join(' ') : '');
+  step('it answers as Wren from then on', fake.dev.fw.identity === L.facts.product && L.facts.product === 'FM-1_8973600', fake.dev.fw.identity + ' ' + fake.log.join(' ').slice(0, 200));
   step('the update left the color the FM-1 had, and shows it', fake.dev.color === 3 && !fake.log.some(x => x.startsWith('color')) && picked(d) === 3, picked(d));
   const arm = fake.log.find(x => x.startsWith('arm'));
   step('normal update: capability, then armed with this build', !!arm && arm.split(' ')[1] === L.facts.build_id.slice(0, 16) && fake.log.indexOf('u49') < fake.log.indexOf(arm), fake.log.slice(0, 12).join(' '));
@@ -824,7 +828,7 @@ async function phone() {
 async function run() {
   L = await (await fetch('layout.json')).json();
   FAKE = await (await fetch('fakefm1.js')).text();
-  for (const s of [newUser, update, sameBuild, colors, leftovers, resume, tagged, errors, confirms, nextSteps, playSteps, anotherPage, phone]) {
+  for (const s of [newUser, update, updateOld, sameBuild, colors, leftovers, resume, tagged, errors, confirms, nextSteps, playSteps, anotherPage, phone]) {
     if (L.only.length && !L.only.includes(s.name)) continue;
     try { await s(); } catch (e) { step('threw', false, e && e.stack || e); }
   }

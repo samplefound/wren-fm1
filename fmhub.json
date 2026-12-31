@@ -1,0 +1,9 @@
+{
+  "what": "Finds a voice for every chord. Wren puts sixteen chords on the FM-1's white keys and sends them to your synth as MIDI, over Bluetooth, or over USB to a computer. The black keys change the chord you hold, and there's an arp with 25 patterns. The FM-1 makes no sound of its own.",
+  "displayname": "Wren × FM-1",
+  "author": "Sample Found",
+  "kinds": ["chords"],
+  "cheat": "https://samplefound.com/apps/wren-fm1#play",
+  "image": "cover.png",
+  "color": "#92adff"
+}

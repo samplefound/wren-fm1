@@ -16,8 +16,9 @@ void rn_play_press(unsigned key, const uint8_t *notes, unsigned n, unsigned huma
                    uint32_t now);
 /* The arp's settings, each pass before the keys. True when it went on or off, which ends every chord
  * and what sounds: the caller presses the keys still held again, the new way. While it's on, a chord's
- * notes go to the arp together, in Direction's order for As Played, with no strum and no delay; and
- * with Hold, a key pressed while no other is down takes over from the notes it kept. */
+ * notes go to the arp together, in Direction's order for As Played, with no strum and no delay. It
+ * plays one key at a time: a new key takes over from the one before, held or kept by Hold, and a key
+ * that has been taken over changes its chord unheard. */
 unsigned rn_play_arp(const struct rn_arp *a);
 /* Notes sounding stop now; notes still waiting in a strum play anyway, each held as long as the key
  * was, 40 ms at least. */
