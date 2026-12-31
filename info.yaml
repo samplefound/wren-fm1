@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://schema.ifw-wg.org/info/v1.json
+schema: https://schema.ifw-wg.org/info/v1.json
+id: ent_8PTEB008WJT3G9TTD9XAH1AN9W
+name: Wren × FM-1
+kind: firmware
+firmware_type: full-replacement
+summary: Chord generator that turns the FM-1 into a MIDI controller. Sixteen chords sit on the white keys, dealt by genre, key and scale, with other versions of each chord, voicing and an arpeggiator.
+description: |
+  It makes no sound of its own. Chords go out over Bluetooth to a synth, or over USB to a computer. It was made to play a teenage engineering OP-1 Field, which needs Bluetooth and MIDI channel 1.
+
+  It replaces the FM-1's firmware, so expect to lose everything a stock FM-1 keeps. The install page can put stock V15 back. The first install uses M-VAVE's force flash, which can stop an FM-1 from starting and need a recovery tool. Coming from other custom firmware, put stock V15 back first. The page doesn't install over stock V16. It has been tried on one FM-1 with the earlier flash chip. The newer ones, with the 0xB36014 chip, haven't been tried.
+
+  Not affiliated with M-VAVE or teenage engineering.
+authors:
+  - name: Sample Found
+    url: https://github.com/samplefound
+license: GPL-3.0-only
+license_notes: Has M-VAVE's added permission to link the FM1 SDK, whose engine library is closed source and only for the FM-1. The Sample Found and Wren names and marks are not covered.
+source_status: open
+hosts:
+  - device: m-vave-fm-1
+    tested:
+      - { version: "1.0", result: works, on: hardware }
+features: [generative, chord-mode, scales, arpeggiator, midi, usb-midi, ble-midi, usb-device]
+tags: [chords, controller]
+install:
+  mechanism: [web-installer]
+  writes: [app-region, user-data]
+artifacts:
+  - name: Install page
+    method: installer
+    url: https://samplefound.com/apps/wren-fm1
+media:
+  - type: image
+    file: listing.png
+    alt: Twelve small birds in blue, purple, red and orange stand on three wires, four to a wire.
+homepage: https://samplefound.com/apps/wren-fm1
+links:
+  manual: https://samplefound.com/wren#fm-1
+  issues: https://github.com/samplefound/wren-fm1/issues
+x-altstrument:
+  schema: https://altstrument.org/schema/x-altstrument/v1.json
+  maturity: stable
