@@ -294,7 +294,7 @@
       case 23: return dev.multi ? ok([state, ...le(total, 4), state === 2 ? dev.kits : 0, 0, 16]) : no(71);
       /* The screen's color set: asked with no byte, chosen with one, and busy as often as faults.colorBusy says. */
       case 24: {
-        if (faults.noColors || d.length > 1 || d[0] >= 4) return no(71);
+        if (faults.noColors || d.length > 1 || d[0] >= 5) return no(71);
         if (faults.colorBusy) { faults.colorBusy--; return no(67); }
         if (d.length) { dev.color = d[0]; fake.log.push('color ' + d[0]); }
         return ok([dev.color || 0]);

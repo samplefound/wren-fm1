@@ -356,7 +356,7 @@ static void intro(void)
         at = stills[i].ms;
         shot(stills[i].name);
         if (i < 3) {
-            /* Wren's picture, pixel for pixel: the sum tools/splash/cover.py took of cover.png's own pixels. */
+            /* Wren's picture, pixel for pixel: cover_sum.h holds the sum of cover.png's own pixels. */
             check(picture_sum() == COVER_SUM, i ? "the startup picture holds still" : "the startup picture is up by 0.2 s, pixel for pixel");
         } else {
             /* Sample Found's screen: the site's colors and the steps from its dark to its paper, and the pad. */
@@ -915,8 +915,10 @@ static void send_color(unsigned set)
 }
 static void color_sets(void)
 {
-    static const char *const sets[] = {"green", "neon", "phosphor", "candy"};
-    static const uint16_t ground[] = {0x0924, BG, 0x0000, 0xff9b};
+    enum { SETS = 5 };      /* app/palettes.h's PALETTES, which only app/screen.c can see */
+    static const char *const sets[] = {"green", "neon", "phosphor", "candy", "paper"};
+    static const uint16_t ground[] = {0x0924, BG, 0x0000, 0xff9b, 0xef7c};
+    _Static_assert(sizeof sets / sizeof *sets == SETS && sizeof ground / sizeof *ground == SETS, "every set");
     char name[32];
     boot(1);
     check(groove_screen_palette(-1) == 1, "a first boot shows Neon");
@@ -930,7 +932,7 @@ static void color_sets(void)
     unsigned saved = first.genre + 1U;
     key_down(5); wait_ms(1800);
     unsigned ok = 1;
-    for (unsigned i = 0; i < 4; ++i) {
+    for (unsigned i = 0; i < SETS; ++i) {
         send_color(i);
         snprintf(name, sizeof name, "color-%s", sets[i]);
         shot(name);
@@ -940,28 +942,28 @@ static void color_sets(void)
             ok &= !stale_after(sets[i]) && sim_pixels()[0] == ground[i];
         }
     }
-    check(ok, "each of the four repaints all four screens whole");
+    check(ok, "each of the five repaints all four screens whole");
     key_up(5); wait_ms(60);
     unsigned long erases = record_erases;
-    send_color(3);
+    send_color(SETS - 1);
     check(record_erases == erases, "the set that already shows writes nothing");
-    check(groove_screen_palette(4) == GROOVE_PROJECT_INVALID && groove_screen_palette(-1) == 3, "a set past the last is refused");
+    check(groove_screen_palette(SETS) == GROOVE_PROJECT_INVALID && groove_screen_palette(-1) == SETS - 1, "a set past the last is refused");
     check(state().settings.genre == saved + 1U, "a choice leaves what isn't saved as it was");
     boot(0);
-    check(groove_screen_palette(-1) == 3 && state().settings.genre == saved, "and saves none of it: a power cycle has the choice and the last SAVE");
+    check(groove_screen_palette(-1) == SETS - 1 && state().settings.genre == saved, "and saves none of it: a power cycle has the choice and the last SAVE");
     press(EDIT); turn(K1, 1); press(SAVE);
     boot(0);
-    check(groove_screen_palette(-1) == 3 && state().settings.genre == saved + 1U, "SAVE keeps the choice");
+    check(groove_screen_palette(-1) == SETS - 1 && state().settings.genre == saved + 1U, "SAVE keeps the choice");
     ok = 1;
-    for (unsigned i = 0; i < 4; ++i) {
+    for (unsigned i = 0; i < SETS; ++i) {
         send_color(i);
         sim_boot(2);    /* flash kept, with the startup */
         sim_midi_capture(1);
         clear_sent();
         wait_ms(500);
         ok &= state().intro && groove_screen_palette(-1) == (int)i && picture_sum() == COVER_SUM;
-        send_color(3U - i);     /* and a set that arrives while it shows leaves it as it is */
-        ok &= state().intro && groove_screen_palette(-1) == (int)(3U - i) && picture_sum() == COVER_SUM;
+        send_color(SETS - 1U - i);     /* and a set that arrives while it shows leaves it as it is */
+        ok &= state().intro && groove_screen_palette(-1) == (int)(SETS - 1U - i) && picture_sum() == COVER_SUM;
         send_color(i);
         wait_ms(3500);
         ok &= !state().intro && sim_pixels()[0] == ground[i];

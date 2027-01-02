@@ -21,7 +21,7 @@
 /* Frank's screen, the player palette of samplefound.com, with web Wren's five chord colors
  * lifted for the dark screen as Frank's drum colors were: major red (Frank's kick), dominant
  * plum (its ghosts) and augmented green (its hats), and two new ones, minor teal and sus orange.
- * A dim7 chord, the one class without a band, is drawn in ink. The page sets one of four
+ * A dim7 chord, the one class without a band, is drawn in ink. The page sets one of five
  * such sets (palettes.h; Worn PK, 2026-12-28), and this is the first. The startup keeps its own. */
 #include "palettes.h"
 static const uint8_t class_colors[6] = {MAJ, MIN, DOM, SUS, AUG, INK};
@@ -577,7 +577,7 @@ static void chord_page(void)
 }
 /* The release, which page/build.py reads (RENDER_RELEASE must stay digits and dots), and a beta's
  * letters after it, empty for a release. Claude's call, 2026-11-22, after Frank's "1.1B1". */
-#define RENDER_RELEASE "1.1"
+#define RENDER_RELEASE "1.2"
 #define RENDER_BETA ""
 static void feel_page(void)
 {
@@ -628,8 +628,9 @@ static void arp_page(void)
  * every firmware, and ROWS. The picture is the one the Firmware Hub shows, with the name added. It took the
  * place of a typed name and one bird, and like them it keeps its own colors in every color set. Each is up for
  * 2 seconds, and any key, button or knob but MASTER goes on to ROWS. */
+#include "packed.h"
 #include "splash.h"
-#include "render/cover.h"
+#include "cover.h"
 enum { INTRO_CREDIT_AT = 2000, INTRO_END = 4000 };
 static void draw_page(void)
 {
@@ -640,7 +641,7 @@ static void draw_page(void)
         paint_fill(0, 0, 240, 240, page == INTRO_TITLE ? COVER_GROUND : page == INTRO_CREDIT ? SPLASH_GROUND : BG);
         memset(cache->sig, 0xff, sizeof cache->sig);
     }
-    if (page == INTRO_TITLE) { if (element(SIG_INTRO, 0, 0, 0, 240, 240)) cover(); return; }
+    if (page == INTRO_TITLE) { if (element(SIG_INTRO, 0, 0, 0, 240, 240)) packed_draw(0, 0, 240, 240, cover_bits, cover_colors); return; }
     if (page == INTRO_CREDIT) { if (element(SIG_INTRO, 1, 0, 0, 240, 240)) splash(); return; }
     header();
     if (screen == ROWS) rows_page();

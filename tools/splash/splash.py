@@ -16,6 +16,8 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 from PIL import Image, ImageDraw, ImageFont
 
+from packed import pack
+
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 GROUND, PAPER, PAD, QUIET, HAIR = "#33302a", "#ecede9", "#ff87b9", "#b8b9b2", "#66675f"
@@ -47,17 +49,11 @@ def face(path, size, axes=None):
     return ImageFont.truetype(data, size)
 
 
-def pack(values):
-    """2-bit values, four to a byte from the high bits."""
-    values = list(values) + [0] * (-len(values) % 4)
-    return [a << 6 | b << 4 | c << 2 | d for a, b, c, d in zip(*[iter(values)] * 4)]
-
-
 def mask(gray):
-    """An 8-bit coverage image as 2-bit levels, trimmed to its ink: width, height, bytes."""
+    """An 8-bit coverage image as levels 0 to 3, trimmed to its ink: width, height, packed bytes."""
     gray = gray.point([round(v * 3 / 255) for v in range(256)])
     gray = gray.crop(gray.getbbox())
-    return gray.width, gray.height, pack(gray.tobytes())
+    return gray.width, gray.height, pack(gray.width, gray.height, gray.tobytes())
 
 
 def table(name, data):
@@ -73,16 +69,6 @@ def wordmark():
 
 
 CODE = r"""
-/* A picture in 2-bit levels, packed row after row: 0 leaves the ground, 1 to 3 take ramp's colors. */
-static void splash_mask(unsigned x, unsigned y, unsigned w, unsigned h, const uint8_t *bits, const uint16_t *ramp)
-{
-    if (y >= paint_top + PAINT_ROWS || y + h <= paint_top) return;      /* not in this band */
-    for (unsigned row = 0, i = 0; row < h; ++row)
-        for (unsigned col = 0; col < w; ++col, ++i) {
-            unsigned level = bits[i / 4] >> (6 - 2 * (i & 3U)) & 3U;
-            if (level) paint_fill(x + col, y + row, 1, 1, ramp[level - 1]);
-        }
-}
 /* The whole screen, in Worn PK's words. Draw it on a page cleared to SPLASH_GROUND. The mark is the
  * site's own drawing at one unit to a pixel: three bars, and the pad as rows cut in at its corners. */
 static void splash(void)
@@ -97,7 +83,7 @@ static void splash(void)
         unsigned edge = row < 16 ? row : 31 - row, in = edge < 4 ? corner[edge] : 0;
         paint_fill(X + 56 + in, Y + row, 32 - 2 * in, 1, SPLASH_PAD);
     }
-    splash_mask(X, 128, SPLASH_NAME_W, SPLASH_NAME_H, splash_name, splash_ramp);
+    packed_draw(X, 128, SPLASH_NAME_W, SPLASH_NAME_H, splash_name, splash_ramp);
     paint_fill(0, 166, 240, 1, SPLASH_HAIR);
     lt_draw(X, 180, "CREATED BY WORN PK", SPLASH_PAPER);
     lt_draw(X, 198, "FOLLOW ME ON IG", SPLASH_QUIET);
@@ -111,8 +97,8 @@ def main():
     colors = ", ".join(f"0x{c:04x}" for c in ramp(GROUND, PAPER))
     text = f"""/* SPDX-License-Identifier: GPL-3.0-only WITH GPL-3.0-linking-exception
  * Sample Found's startup screen. Written by tools/splash/splash.py: change that and run it again.
- * It draws with paint_fill() and lt_draw(), so include it after app/letters.h. The name is Bricolage
- * Grotesque's, under the SIL Open Font License 1.1 (THIRD_PARTY.md). */
+ * It draws with paint_fill(), lt_draw() and packed_draw(), so include it after letters.h and packed.h.
+ * The name is Bricolage Grotesque's, under the SIL Open Font License 1.1 (THIRD_PARTY.md). */
 enum {{
     SPLASH_GROUND = 0x{rgb565(GROUND):04x}, SPLASH_PAPER = 0x{rgb565(PAPER):04x}, SPLASH_PAD = 0x{rgb565(PAD):04x},
     SPLASH_QUIET = 0x{rgb565(QUIET):04x}, SPLASH_HAIR = 0x{rgb565(HAIR):04x},

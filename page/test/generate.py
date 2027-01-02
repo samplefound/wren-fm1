@@ -244,8 +244,8 @@ async function newUser() {
   go(d, 'install');
   step('install waits for the backup tick', d.getElementById('install').disabled);
   step('on stock, the box doesn\'t ask for a backup step 2 says can\'t be made', text(d, 'iBackedText') === 'I\'ve saved what I can (step 2)', text(d, 'iBackedText'));
-  step('the screen colors: the firmware\'s own sets in its order, Neon picked, before anything is installed', d.querySelectorAll('#iSets input').length === 4 &&
-    [...d.querySelectorAll('#iSets .lbl')].map(x => x.textContent).join(' ') === 'Green Neon Phosphor Candy' && picked(d) === 1, d.getElementById('iSets').textContent);
+  step('the screen colors: the firmware\'s own sets in its order, Neon picked, before anything is installed', d.querySelectorAll('#iSets input').length === 5 &&
+    [...d.querySelectorAll('#iSets .lbl')].map(x => x.textContent).join(' ') === 'Green Neon Phosphor Candy Paper' && picked(d) === 1, d.getElementById('iSets').textContent);
   d.querySelectorAll('#iSets input')[2].click();
   step('a color picked before the install sends nothing yet', picked(d) === 2 && !fake.log.includes('l24'), fake.log.join(' '));
   fake.faults.colorBusy = 3;
@@ -362,13 +362,13 @@ async function colors() {
   const {fake} = wire(w, {firmware: {identity: L.facts.product, kind: 'open', build: L.facts.build_id}});
   fake.dev.color = 1;
   step('connect shows the color the FM-1 has', await connected(d, 'FM-1 connected: ' + NAME) && picked(d) === 1, picked(d));
-  d.querySelectorAll('#iSets input')[3].click();
-  await until(() => fake.dev.color === 3 && !w.eval('busy'));
-  step('a new color goes on at once, with nothing installed', fake.dev.color === 3 && picked(d) === 3 && /Candy is on the FM-1/.test(text(d, 'iSetNote')) && !fake.log.some(x => x.startsWith('phase')) && !problems(fake), text(d, 'iSetNote'));
+  d.querySelectorAll('#iSets input')[4].click();
+  await until(() => fake.dev.color === 4 && !w.eval('busy'));
+  step('a new color goes on at once, with nothing installed', fake.dev.color === 4 && picked(d) === 4 && /Paper is on the FM-1/.test(text(d, 'iSetNote')) && !fake.log.some(x => x.startsWith('phase')) && !problems(fake), text(d, 'iSetNote'));
   fake.faults.noColors = true;
   d.querySelectorAll('#iSets input')[0].click();
   await until(() => /didn't take/.test(text(d, 'iSetNote')));
-  step('a color the FM-1 refuses is said so, and nothing else stops', fake.dev.color === 3 && /didn't take the color/.test(text(d, 'iSetNote')) && !w.eval('busy') && !d.querySelector('#iSets input').disabled, text(d, 'iSetNote'));
+  step('a color the FM-1 refuses is said so, and nothing else stops', fake.dev.color === 4 && /didn't take the color/.test(text(d, 'iSetNote')) && !w.eval('busy') && !d.querySelector('#iSets input').disabled, text(d, 'iSetNote'));
 }
 
 async function sameBuild() {

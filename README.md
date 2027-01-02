@@ -27,7 +27,7 @@ Sample Found's [Wren](https://samplefound.com/wren) chord generator, as its own 
 
 1. Open [samplefound.com/apps/wren-fm1](https://samplefound.com/apps/wren-fm1) in Chrome. Plug the FM-1 in, switch it on, press **Connect FM-1**, and allow MIDI if Chrome asks.
 2. **01 Welcome** says what changes and what you need, and **02 Back up** saves the kits and the project of an FM-1 on M-VAVE's Open firmware or Frank.
-3. **03 Install** writes Wren. Pick a screen color first: Neon, Green, Phosphor or Candy. You can change it later on the same page, with nothing to install. Keep the page open and the FM-1 plugged in until it says Wren is installed.
+3. **03 Install** writes Wren. Pick a screen color first: Neon, Green, Phosphor, Candy or Paper. You can change it later on the same page, with nothing to install. Keep the page open and the FM-1 plugged in until it says Wren is installed.
 4. **04 Play** plays every move on a drawing of the FM-1, one press or turn at a time, with the screen you should see. It starts with connecting a synth and ends with recording Wren, which nobody has tried on a real device yet.
 5. **The way back,** at the foot of the page, puts M-VAVE's stock V15 back.
 
@@ -104,11 +104,11 @@ For a bug you can make happen again, open an [issue](https://github.com/samplefo
 
 ## What changed from M-VAVE's firmware
 
-This is a modified version of [M-VAVE's FM1 Open V14](https://github.com/m-vave/fm1_open), at commit `4c7496d`, changed by Sample Found between 2026-11-22 and 2026-12-31.
+This is a modified version of [M-VAVE's FM1 Open V14](https://github.com/m-vave/fm1_open), at commit `4c7496d`, changed by Sample Found between 2026-11-22 and 2027-01-02.
 
-- `app/screen.c` is new: Wren's four screens, the startup and the controls. `app/splash.h`, `app/letters.h` and `app/palettes.h` are new too: Sample Found's startup screen, and the screens' lettering and four color sets.
+- `app/screen.c` is new: Wren's four screens, the startup and the controls. `app/cover.h`, `app/splash.h` and `app/packed.h` are new too: the startup picture, Sample Found's screen, and what unpacks and draws both. So are `app/letters.h` and `app/palettes.h`, the screens' lettering and five color sets.
 - `app/transfer.c` answers one more command, 24, which asks for or sets the screen's color set.
-- `app/render/` is Wren's chord engine, arp, player and startup picture.
+- `app/render/` is Wren's chord engine, arp and player.
 - `app/midi_router.c` sends only Wren's chords and answers no MIDI coming in.
 - `app/project.c`, `app/samples.c`, `app/transfer.c`, `app/instrument.h`, `app/fm_library.c`, `app/fm_patch.h` and `web/engine/Simulator.c` are changed to match. The preset and factory voice files are gone.
 - `sdk/` is M-VAVE's, unchanged.
@@ -121,13 +121,13 @@ The firmware builds on Windows x64 with PowerShell, `curl.exe`, `tar.exe` and th
 
 ~~~powershell
 $env:FM1_PI32_TOOLCHAIN = 'C:\JL\pi32'
-$env:FM1_SOURCE_URL = 'https://github.com/samplefound/wren-fm1/archive/refs/tags/v1.1.zip'
+$env:FM1_SOURCE_URL = 'https://github.com/samplefound/wren-fm1/archive/refs/tags/v1.2.zip'
 .\build.bat --package
 ~~~
 
 If you change anything, `FM1_SOURCE_URL` has to be the HTTPS address of your own source, since the page hands it to everyone who installs. For a local build with no page, run `./sdk/Build.ps1 -FirmwareOnly -Toolchain 'C:\JL\pi32'`.
 
-It writes `build/dx7/generated/FM1_OFFICIAL_OPEN.fwsc` and M-VAVE's own workbench page, `build/official-web/FM1-Official-Open-Source.html`. Copy that page into `firmware/`, then build Wren's install page on any machine with Python 3 and git. Use a `git clone` checked out at `v1.1`, since the build checks `app/` against that tag, which a zip of the source doesn't have:
+It writes `build/dx7/generated/FM1_OFFICIAL_OPEN.fwsc` and M-VAVE's own workbench page, `build/official-web/FM1-Official-Open-Source.html`. Copy that page into `firmware/`, then build Wren's install page on any machine with Python 3 and git. Use a `git clone` checked out at `v1.2`, since the build checks `app/` against that tag, which a zip of the source doesn't have:
 
     python3 -I page/build.py
 

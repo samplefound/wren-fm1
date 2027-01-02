@@ -68,7 +68,7 @@ BREAKS = {
     "on": ("screen.c", "    if (rn_play_arp(&set.arp) && grid_ready) {", "    if (rn_play_arp(&set.arp) && 0) {", "leaves its chord sounding whole"),
     "tap": ("screen.c", "gap * 2U > last * 3U || gap * 3U < last * 2U", "0U * last", "a much quicker tap starts over"),
     "beta": ("screen.c", "r->version == 1 ? RECORD_1_BYTES : sizeof copy", "sizeof copy", "beta 1's record comes back"),
-    "cover": ("render/cover.h", "if (color) paint_fill(x,", "if (color > 1) paint_fill(x,", "the startup picture is up by 0.2 s, pixel for pixel"),
+    "cover": ("packed.h", "if (row[col] && y", "if (row[col] > 1 && y", "the startup picture is up by 0.2 s, pixel for pixel"),
     "credit": ("screen.c", "INTRO_CREDIT_AT = 2000", "INTRO_CREDIT_AT = 2300", "the Sample Found screen is in the site's colors alone"),
     "long": ("screen.c", "INTRO_END = 4000", "INTRO_END = 4300", "the startup ends on its own at 4 s"),
     "skip": ("screen.c", "skipped = controls.buttons || controls.keys || encoder_active(controls.encoders);", "skipped = controls.keys != 0;",

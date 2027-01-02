@@ -6,12 +6,14 @@ The page asks for a set by its place in the list, and it is saved by that number
 end and never move one. GREEN is the screen as the firmware first had it. NEON, PHOSPHOR and CANDY
 are Found OS's palettes of those names, and NEON's bright shapes are the MPC plugins'. Every color
 is held to a contrast on the grounds it is drawn on: no set may read worse than GREEN, which has been
-in use since beta 3. Frank's ghosts are teal, as on the MPC and the web, since 2026-12-28; GREEN keeps its own purple. A set that does writes nothing."""
+in use since beta 3. Frank's ghosts are teal, as on the MPC and the web, since 2026-12-28, and on GREEN since 2027-01-01.
+A set that reads worse writes nothing."""
 import os
 import sys
 
-SETS = ["GREEN", "NEON", "PHOSPHOR", "CANDY"]
+SETS = ["GREEN", "NEON", "PHOSPHOR", "CANDY", "PAPER"]
 BRIGHT = {"red": "#ff7f6f", "blue": "#92adff", "green": "#a6e36b", "teal": "#52ddf0", "plum": "#e39af8", "orange": "#ffb454"}
+PRINT = {"red": "#b23a2f", "blue": "#31469c", "green": "#4f7d14", "teal": "#1f7a86", "plum": "#7c4d8a", "orange": "#905002"}
 DARK = {"red": "#bd2200", "blue": "#245eb9", "green": "#336d03", "teal": "#066888", "plum": "#8c3da5", "orange": "#905002"}
 # the page, the lanes and dark chips, the beat stripe, the selected row, the playhead, text, dim text
 GROUNDS = {
@@ -19,10 +21,11 @@ GROUNDS = {
     "NEON": ["#0a0814", "#1c182e", "#272338", "#2e2944", "#4b4562", "#f4f2ff", "#9694a1"],
     "PHOSPHOR": ["#000000", "#0a2219", "#103828", "#14432f", "#1f6a4e", "#9cffd0", "#4a9a78"],
     "CANDY": ["#fff4db", "#f7e6c5", "#ebdabc", "#ddd1c0", "#c8b8a4", "#2c1830", "#726168"],
+    "PAPER": ["#ecede9", "#f8f8f5", "#d4d5cf", "#d4d5cf", "#b8b9b2", "#33302a", "#66675f"],
 }
 NAMES = ["BG", "LANE", "BEAT", "ROW", "HEAD", "INK", "DIM"]
 SHAPES = {
-    "frank": (["KICK", "SNARE", "HATS", "GHOSTS", "EXTRA"], [0xEB0A, 0x84DD, 0x9E8F, 0xC49B, 0xD58B],
+    "frank": (["KICK", "SNARE", "HATS", "GHOSTS", "EXTRA"], [0xEB0A, 0x84DD, 0x9E8F, 0x4E19, 0xD58B],
               ["red", "blue", "green", "teal", "orange"]),
     "wren": (["MAJ", "MIN", "DOM", "SUS", "AUG"], [0xEB0A, 0x4E19, 0xC49B, 0xF48B, 0x9E8F],
              ["red", "teal", "plum", "orange", "green"]),
@@ -53,7 +56,7 @@ def colors(crew):
     """{set: [its colors]} in NAMES' order, then the shapes'."""
     _, own, keys = SHAPES[crew]
     return {s: [rgb565(c) for c in GROUNDS[s]] +
-            (own if s == "GREEN" else [rgb565((DARK if s == "CANDY" else BRIGHT)[k]) for k in keys]) for s in SETS}
+            (own if s == "GREEN" else [rgb565({"CANDY": DARK, "PAPER": PRINT}.get(s, BRIGHT)[k]) for k in keys]) for s in SETS}
 
 
 def main(crew):

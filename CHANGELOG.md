@@ -2,6 +2,10 @@
 
 What changed in each version of Wren × FM-1, newest first.
 
+## 1.2 (2027-01-02)
+
+- **A fifth set of screen colors, Paper,** as samplefound.com has it. Pick it on the install page. The set your FM-1 shows now stays until you do.
+
 ## 1.1 (2026-12-31)
 
 - **Under the arp, a new key takes over from the one before,** on the arp's next step and from the start of the pattern, even while you still hold the old one. The beat no longer starts again when you change keys, unless you pause for more than a beat. Two held keys no longer play as one arp.

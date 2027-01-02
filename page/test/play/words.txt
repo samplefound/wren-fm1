@@ -283,12 +283,12 @@ What does nothing
   color3 14757aa6
   color4 a302c04d
   dealt c0f7a7ab
-  feel bf1636d3
-  feel-dir 46ba1904
-  feel-hum 93654bd9
-  feel-set b90b3d60
-  feel-strum c6e9b4f8
-  feel-vl baa8351d
+  feel 93ccda61
+  feel-dir 5c227b51
+  feel-hum f63197fa
+  feel-set 230bcf8a
+  feel-strum 19dbf1b8
+  feel-vl c6e0d77f
   flip1 b7adca50
   flip2 3a974610
   flip3 1b85e007
